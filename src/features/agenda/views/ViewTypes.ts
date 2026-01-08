@@ -1,6 +1,6 @@
-import type { Dayjs } from 'dayjs';
-import type { CalendarView } from '../../lib/date';
-import type { Appointment } from '../../features/appointments/types';
+﻿import type { Dayjs } from 'dayjs';
+import type { CalendarView } from '../../../lib/date';
+import type { Appointment } from '../../appointments/types';
 
 export interface AgendaViewProps {
   focusedDate: Dayjs;

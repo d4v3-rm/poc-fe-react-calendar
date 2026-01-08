@@ -1,14 +1,16 @@
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Card, Divider, Empty, List, Space, Tag, Typography } from 'antd';
 import type { Dayjs } from 'dayjs';
-import type { Appointment } from '../features/appointments/types';
+import { useTranslation } from 'react-i18next';
+import type { Appointment } from '../../appointments/types';
 import dayjs, {
   appointmentOverlapsRange,
   formatViewTitle,
   getRangeForView,
   sortByStartDate,
   type CalendarView,
-} from '../lib/date';
+} from '../../../lib/date';
+import { eventDotTagStyle, surfaceCardStyle } from '../../../theme/layout';
 
 interface UpcomingPanelProps {
   appointments: Appointment[];
@@ -18,17 +20,18 @@ interface UpcomingPanelProps {
   onDelete: (id: string) => void;
 }
 
-const renderTime = (appointment: Appointment): string => {
-  if (appointment.allDay) {
-    return `${dayjs(appointment.start).format('D MMM')} • Tutto il giorno`;
-  }
-
-  return `${dayjs(appointment.start).format('D MMM HH:mm')} - ${dayjs(appointment.end).format('HH:mm')}`;
-};
-
 const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelete }: UpcomingPanelProps) => {
+  const { t } = useTranslation();
   const now = dayjs();
   const visibleRange = getRangeForView(currentView, focusedDate);
+
+  const renderTime = (appointment: Appointment): string => {
+    if (appointment.allDay) {
+      return `${dayjs(appointment.start).format('D MMM')} - ${t('common.allDay')}`;
+    }
+
+    return `${dayjs(appointment.start).format('D MMM HH:mm')} - ${dayjs(appointment.end).format('HH:mm')}`;
+  };
 
   const currentRangeAppointments = sortByStartDate(
     appointments.filter((appointment) =>
@@ -41,28 +44,25 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
   ).slice(0, 8);
 
   return (
-    <Card className="side-panel-card" title="Dettagli agenda">
-      <Typography.Text type="secondary">Periodo attivo: {formatViewTitle(currentView, focusedDate)}</Typography.Text>
+    <Card style={surfaceCardStyle} title={t('panel.title')}>
+      <Typography.Text type="secondary">
+        {t('panel.activePeriod', { period: formatViewTitle(currentView, focusedDate) })}
+      </Typography.Text>
 
       <Divider />
 
-      <Typography.Title level={5}>Nel periodo ({currentRangeAppointments.length})</Typography.Title>
+      <Typography.Title level={5}>{t('panel.inPeriod', { count: currentRangeAppointments.length })}</Typography.Title>
       {currentRangeAppointments.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nessun impegno" />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('panel.emptyPeriod')} />
       ) : (
         <List
-          className="side-panel-list"
           itemLayout="horizontal"
           dataSource={currentRangeAppointments}
           renderItem={(appointment) => (
             <List.Item
+              style={{ paddingBlock: 8 }}
               actions={[
-                <Button
-                  key="edit"
-                  type="text"
-                  icon={<EditOutlined />}
-                  onClick={() => onEdit(appointment)}
-                />,
+                <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => onEdit(appointment)} />,
                 <Button
                   key="delete"
                   type="text"
@@ -75,17 +75,17 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
               <List.Item.Meta
                 title={
                   <Space>
-                    <Tag color={appointment.color} bordered={false} className="side-tag" />
+                    <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
                     <Typography.Text strong>{appointment.title}</Typography.Text>
                   </Space>
                 }
                 description={
-                  <>
+                  <Space size={4} wrap>
                     <Typography.Text type="secondary">{renderTime(appointment)}</Typography.Text>
                     {appointment.location ? (
-                      <Typography.Text type="secondary"> • {appointment.location}</Typography.Text>
+                      <Typography.Text type="secondary">- {appointment.location}</Typography.Text>
                     ) : null}
-                  </>
+                  </Space>
                 }
               />
             </List.Item>
@@ -95,29 +95,24 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
 
       <Divider />
 
-      <Typography.Title level={5}>Prossimi appuntamenti</Typography.Title>
+      <Typography.Title level={5}>{t('panel.upcoming')}</Typography.Title>
       {upcomingAppointments.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Nessun appuntamento futuro" />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('panel.emptyFuture')} />
       ) : (
         <List
-          className="side-panel-list"
           itemLayout="horizontal"
           dataSource={upcomingAppointments}
           renderItem={(appointment) => (
             <List.Item
+              style={{ paddingBlock: 8 }}
               actions={[
-                <Button
-                  key="edit"
-                  type="text"
-                  icon={<EditOutlined />}
-                  onClick={() => onEdit(appointment)}
-                />,
+                <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => onEdit(appointment)} />,
               ]}
             >
               <List.Item.Meta
                 title={
                   <Space>
-                    <Tag color={appointment.color} bordered={false} className="side-tag" />
+                    <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
                     <Typography.Text>{appointment.title}</Typography.Text>
                   </Space>
                 }

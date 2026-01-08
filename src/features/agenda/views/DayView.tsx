@@ -1,9 +1,12 @@
 import { ClockCircleOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Card, Empty, List, Space, Tag, Typography } from 'antd';
-import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../lib/date';
+import { Button, Card, Empty, Flex, List, Space, Tag, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
+import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
+import { eventDotTagStyle, surfaceCardStyle } from '../../../theme/layout';
 import type { AgendaViewProps } from './ViewTypes';
 
 const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewProps) => {
+  const { t } = useTranslation();
   const dayStart = focusedDate.startOf('day');
   const dayEnd = dayStart.add(1, 'day');
 
@@ -13,11 +16,11 @@ const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewPr
 
   return (
     <Card
-      className="agenda-view-card"
+      style={surfaceCardStyle}
       title={
         <Space>
           <ClockCircleOutlined />
-          <span>Agenda giornaliera</span>
+          <Typography.Text strong>{t('views.day.title')}</Typography.Text>
         </Space>
       }
       extra={
@@ -26,24 +29,23 @@ const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewPr
           icon={<PlusOutlined />}
           onClick={() => onCreateAt(focusedDate.hour(9).minute(0), focusedDate.hour(10).minute(0))}
         >
-          Nuovo
+          {t('common.newShort')}
         </Button>
       }
     >
       {dayAppointments.length === 0 ? (
-        <Empty description="Nessun impegno per questa giornata" />
+        <Empty description={t('views.day.empty')} />
       ) : (
         <List
           itemLayout="vertical"
           dataSource={dayAppointments}
           renderItem={(appointment) => {
             const timeLabel = appointment.allDay
-              ? 'Tutto il giorno'
+              ? t('common.allDay')
               : `${dayjs(appointment.start).format('HH:mm')} - ${dayjs(appointment.end).format('HH:mm')}`;
 
             return (
               <List.Item
-                className="appointment-list-item"
                 actions={[
                   <Button
                     key="edit"
@@ -51,25 +53,25 @@ const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewPr
                     icon={<EditOutlined />}
                     onClick={() => onEdit(appointment)}
                   >
-                    Modifica
+                    {t('common.edit')}
                   </Button>,
                 ]}
               >
-                <Space size={12} align="start" style={{ width: '100%' }}>
-                  <Tag color={appointment.color} bordered={false} className="appointment-tag-dot" />
-                  <div className="appointment-body">
+                <Flex gap={12} align="flex-start">
+                  <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
+                  <Flex vertical gap={2} style={{ width: '100%' }}>
                     <Typography.Text strong>{appointment.title}</Typography.Text>
                     <Typography.Text type="secondary">{timeLabel}</Typography.Text>
                     {appointment.location ? (
                       <Typography.Text type="secondary">{appointment.location}</Typography.Text>
                     ) : null}
                     {appointment.description ? (
-                      <Typography.Paragraph className="appointment-description" ellipsis={{ rows: 2 }}>
+                      <Typography.Paragraph style={{ marginBottom: 0 }} ellipsis={{ rows: 2 }}>
                         {appointment.description}
                       </Typography.Paragraph>
                     ) : null}
-                  </div>
-                </Space>
+                  </Flex>
+                </Flex>
               </List.Item>
             );
           }}

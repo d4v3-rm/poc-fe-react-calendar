@@ -1,0 +1,104 @@
+import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
+import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
+import { eventDotTagStyle, softEventButtonStyle, surfaceCardStyle } from '../../../theme/layout';
+import type { AgendaViewProps } from './ViewTypes';
+
+const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }: AgendaViewProps) => {
+  const { t } = useTranslation();
+  const yearStart = focusedDate.startOf('year');
+  const months = Array.from({ length: 12 }, (_, index) => yearStart.add(index, 'month'));
+
+  return (
+    <Card
+      style={surfaceCardStyle}
+      title={
+        <Space>
+          <CalendarOutlined />
+          <Typography.Text strong>{t('views.year.title')}</Typography.Text>
+        </Space>
+      }
+    >
+      <Row gutter={[12, 12]}>
+        {months.map((monthDate) => {
+          const monthStart = monthDate.startOf('month');
+          const monthEnd = monthStart.add(1, 'month');
+          const monthAppointments = sortByStartDate(
+            appointments.filter((appointment) => appointmentOverlapsRange(appointment, monthStart, monthEnd)),
+          );
+
+          return (
+            <Col xs={24} sm={12} xl={8} key={monthDate.toISOString()}>
+              <Card
+                size="small"
+                style={{
+                  borderColor: monthDate.isSame(dayjs(), 'month') ? '#2b7fff' : '#dde6f1',
+                  borderRadius: 12,
+                }}
+                title={monthDate.format('MMMM')}
+                extra={
+                  <Space size={4}>
+                    <Button type="text" size="small" onClick={() => onFocusDate(monthDate, 'month')}>
+                      {t('common.open')}
+                    </Button>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<PlusOutlined />}
+                      onClick={() => onCreateAt(monthDate.startOf('month').hour(9), monthDate.startOf('month').hour(10))}
+                    />
+                  </Space>
+                }
+              >
+                <Typography.Text type="secondary">
+                  {t('views.year.eventsCount', { count: monthAppointments.length })}
+                </Typography.Text>
+
+                {monthAppointments.length === 0 ? (
+                  <Empty
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                    description={t('views.year.empty')}
+                    style={{ marginBlock: 8 }}
+                  />
+                ) : (
+                  <Flex vertical gap={6} style={{ marginTop: 8 }}>
+                    {monthAppointments.slice(0, 3).map((appointment) => (
+                      <Button
+                        key={appointment.id}
+                        type="text"
+                        block
+                        onClick={() => onEdit(appointment)}
+                        style={softEventButtonStyle}
+                      >
+                        <Flex gap={8} align="flex-start">
+                          <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
+                          <Flex vertical gap={0} style={{ width: '100%' }}>
+                            <Typography.Text strong>{appointment.title}</Typography.Text>
+                            <Typography.Text type="secondary">
+                              {appointment.allDay
+                                ? dayjs(appointment.start).format('D MMM')
+                                : dayjs(appointment.start).format('D MMM HH:mm')}
+                            </Typography.Text>
+                          </Flex>
+                        </Flex>
+                      </Button>
+                    ))}
+
+                    {monthAppointments.length > 3 ? (
+                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                        {t('views.year.more', { count: monthAppointments.length - 3 })}
+                      </Typography.Text>
+                    ) : null}
+                  </Flex>
+                )}
+              </Card>
+            </Col>
+          );
+        })}
+      </Row>
+    </Card>
+  );
+};
+
+export default YearView;

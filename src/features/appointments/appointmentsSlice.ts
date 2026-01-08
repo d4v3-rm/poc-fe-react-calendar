@@ -1,5 +1,6 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
-import dayjs from '../../lib/date';
+import dayjs, { normalizeLocale } from '../../lib/date';
+import i18n from '../../i18n/config';
 import type { Appointment, AppointmentDraft } from './types';
 
 export const APPOINTMENTS_STORAGE_KEY = 'teams_agenda_appointments_v1';
@@ -10,13 +11,14 @@ interface AppointmentsState {
 
 const buildSeedAppointments = (): Appointment[] => {
   const now = dayjs();
+  const t = i18n.getFixedT(normalizeLocale(i18n.resolvedLanguage ?? i18n.language));
 
   return [
     {
       id: nanoid(),
-      title: 'Daily stand-up',
-      description: 'Allineamento rapido con il team prodotto.',
-      location: 'Teams - Canale Engineering',
+      title: t('seeds.dailyStandup.title'),
+      description: t('seeds.dailyStandup.description'),
+      location: t('seeds.dailyStandup.location'),
       start: now.hour(9).minute(30).second(0).millisecond(0).toISOString(),
       end: now.hour(10).minute(0).second(0).millisecond(0).toISOString(),
       allDay: false,
@@ -24,9 +26,9 @@ const buildSeedAppointments = (): Appointment[] => {
     },
     {
       id: nanoid(),
-      title: 'Review sprint',
-      description: 'Demo incrementi e raccolta feedback stakeholder.',
-      location: 'Sala Nimbus',
+      title: t('seeds.sprintReview.title'),
+      description: t('seeds.sprintReview.description'),
+      location: t('seeds.sprintReview.location'),
       start: now.add(1, 'day').hour(14).minute(0).second(0).millisecond(0).toISOString(),
       end: now.add(1, 'day').hour(15).minute(30).second(0).millisecond(0).toISOString(),
       allDay: false,
@@ -34,9 +36,9 @@ const buildSeedAppointments = (): Appointment[] => {
     },
     {
       id: nanoid(),
-      title: 'Workshop roadmap 2026',
-      description: 'Sessione strategica cross-team.',
-      location: 'Offsite',
+      title: t('seeds.roadmapWorkshop.title'),
+      description: t('seeds.roadmapWorkshop.description'),
+      location: t('seeds.roadmapWorkshop.location'),
       start: now.add(3, 'day').startOf('day').toISOString(),
       end: now.add(3, 'day').endOf('day').toISOString(),
       allDay: true,

@@ -2,12 +2,28 @@ import dayjs, { type Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import localeData from 'dayjs/plugin/localeData';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
+import 'dayjs/locale/en';
 import 'dayjs/locale/it';
 
 dayjs.extend(isoWeek);
 dayjs.extend(localeData);
 dayjs.extend(localizedFormat);
-dayjs.locale('it');
+
+export type SupportedLanguage = 'it' | 'en';
+
+export const normalizeLocale = (language: string | undefined): SupportedLanguage => {
+  if (language?.toLowerCase().startsWith('en')) {
+    return 'en';
+  }
+
+  return 'it';
+};
+
+export const setDayjsLocale = (language: string | undefined): void => {
+  dayjs.locale(normalizeLocale(language));
+};
+
+setDayjsLocale('it');
 
 export type CalendarView = 'day' | 'week' | 'month' | 'year';
 
