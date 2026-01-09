@@ -24,7 +24,6 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
         {days.map((day) => {
           const dayStart = day.startOf('day');
           const dayEnd = dayStart.add(1, 'day');
-          const isToday = day.isSame(dayjs(), 'day');
 
           const dayAppointments = sortByStartDate(
             appointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
@@ -36,8 +35,9 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
                 size="small"
                 style={{
                   minHeight: 260,
-                  borderColor: isToday ? '#2b7fff' : '#dde6f1',
-                  boxShadow: isToday ? '0 0 0 1px rgba(43,127,255,0.18)' : 'none',
+                  borderColor: '#dde6f1',
+                  boxShadow: 'none',
+                  background: '#ffffff',
                 }}
               >
                 <Flex justify="space-between" align="flex-start" gap={8}>
