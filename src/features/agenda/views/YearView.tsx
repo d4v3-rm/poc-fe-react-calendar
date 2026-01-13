@@ -1,18 +1,29 @@
 import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
 import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
-import { eventDotTagStyle, softEventButtonStyle, surfaceCardStyle } from '../../../theme/layout';
+import {
+  compactMutedTextStyle,
+  contentFullWidthStyle,
+  emptyCompactSpacingStyle,
+  eventDotTagStyle,
+  sectionTopSpacingStyle,
+  softEventButtonStyle,
+  surfaceCardStyle,
+  yearMonthCardStyle,
+} from '../../../theme/layout';
 import type { AgendaViewProps } from './ViewTypes';
 
 const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }: AgendaViewProps) => {
   const { t } = useTranslation();
+  const { mode } = useAppearance();
   const yearStart = focusedDate.startOf('year');
   const months = Array.from({ length: 12 }, (_, index) => yearStart.add(index, 'month'));
 
   return (
     <Card
-      style={surfaceCardStyle}
+      style={surfaceCardStyle(mode)}
       title={
         <Space>
           <CalendarOutlined />
@@ -32,10 +43,7 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
             <Col xs={24} sm={12} xl={8} key={monthDate.toISOString()}>
               <Card
                 size="small"
-                style={{
-                  borderColor: monthDate.isSame(dayjs(), 'month') ? '#2b7fff' : '#dde6f1',
-                  borderRadius: 12,
-                }}
+                style={yearMonthCardStyle(mode)}
                 title={monthDate.format('MMMM')}
                 extra={
                   <Space size={4}>
@@ -59,21 +67,21 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
                     description={t('views.year.empty')}
-                    style={{ marginBlock: 8 }}
+                    style={emptyCompactSpacingStyle}
                   />
                 ) : (
-                  <Flex vertical gap={6} style={{ marginTop: 8 }}>
+                  <Flex vertical gap={6} style={sectionTopSpacingStyle}>
                     {monthAppointments.slice(0, 3).map((appointment) => (
                       <Button
                         key={appointment.id}
                         type="text"
                         block
                         onClick={() => onEdit(appointment)}
-                        style={softEventButtonStyle}
+                        style={softEventButtonStyle(mode)}
                       >
                         <Flex gap={8} align="flex-start">
                           <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
-                          <Flex vertical gap={0} style={{ width: '100%' }}>
+                          <Flex vertical gap={0} style={contentFullWidthStyle}>
                             <Typography.Text strong>{appointment.title}</Typography.Text>
                             <Typography.Text type="secondary">
                               {appointment.allDay
@@ -86,7 +94,7 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
                     ))}
 
                     {monthAppointments.length > 3 ? (
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      <Typography.Text type="secondary" style={compactMutedTextStyle}>
                         {t('views.year.more', { count: monthAppointments.length - 3 })}
                       </Typography.Text>
                     ) : null}

@@ -1,18 +1,30 @@
 import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
 import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
-import { eventDotTagStyle, softEventButtonStyle, surfaceCardStyle } from '../../../theme/layout';
+import {
+  contentFullWidthStyle,
+  dayLabelStyle,
+  emptyWideSpacingStyle,
+  eventDotTagStyle,
+  noMarginHeadingStyle,
+  sectionTopSpacingStyle,
+  softEventButtonStyle,
+  surfaceCardStyle,
+  weekDayCardStyle,
+} from '../../../theme/layout';
 import type { AgendaViewProps } from './ViewTypes';
 
 const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewProps) => {
   const { t } = useTranslation();
+  const { mode } = useAppearance();
   const weekStart = focusedDate.startOf('isoWeek');
   const days = Array.from({ length: 7 }, (_, index) => weekStart.add(index, 'day'));
 
   return (
     <Card
-      style={surfaceCardStyle}
+      style={surfaceCardStyle(mode)}
       title={
         <Space>
           <CalendarOutlined />
@@ -33,19 +45,14 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
             <Col key={day.toISOString()} flex="1 0 220px">
               <Card
                 size="small"
-                style={{
-                  minHeight: 260,
-                  borderColor: '#dde6f1',
-                  boxShadow: 'none',
-                  background: '#ffffff',
-                }}
+                style={weekDayCardStyle(mode)}
               >
                 <Flex justify="space-between" align="flex-start" gap={8}>
                   <Flex vertical gap={0}>
-                    <Typography.Text type="secondary" style={{ textTransform: 'uppercase', fontSize: 11 }}>
+                    <Typography.Text type="secondary" style={dayLabelStyle}>
                       {day.format('ddd')}
                     </Typography.Text>
-                    <Typography.Title level={5} style={{ margin: 0 }}>
+                    <Typography.Title level={5} style={noMarginHeadingStyle}>
                       {day.format('D')}
                     </Typography.Title>
                   </Flex>
@@ -60,10 +67,10 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
                     description={t('views.week.empty')}
-                    style={{ marginBlock: 20 }}
+                    style={emptyWideSpacingStyle}
                   />
                 ) : (
-                  <Flex vertical gap={8} style={{ marginTop: 8 }}>
+                  <Flex vertical gap={8} style={sectionTopSpacingStyle}>
                     {dayAppointments.map((appointment) => {
                       const timeLabel = appointment.allDay
                         ? t('common.allDay')
@@ -75,11 +82,11 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
                           type="text"
                           block
                           onClick={() => onEdit(appointment)}
-                          style={softEventButtonStyle}
+                          style={softEventButtonStyle(mode)}
                         >
                           <Flex gap={8} align="flex-start">
                             <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
-                            <Flex vertical gap={0} style={{ width: '100%' }}>
+                            <Flex vertical gap={0} style={contentFullWidthStyle}>
                               <Typography.Text strong>{appointment.title}</Typography.Text>
                               <Typography.Text type="secondary">{timeLabel}</Typography.Text>
                             </Flex>

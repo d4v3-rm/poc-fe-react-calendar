@@ -1,12 +1,19 @@
 import { ClockCircleOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Empty, Flex, List, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
 import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
-import { eventDotTagStyle, surfaceCardStyle } from '../../../theme/layout';
+import {
+  contentFullWidthStyle,
+  eventDotTagStyle,
+  paragraphNoMarginStyle,
+  surfaceCardStyle,
+} from '../../../theme/layout';
 import type { AgendaViewProps } from './ViewTypes';
 
 const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewProps) => {
   const { t } = useTranslation();
+  const { mode } = useAppearance();
   const dayStart = focusedDate.startOf('day');
   const dayEnd = dayStart.add(1, 'day');
 
@@ -16,7 +23,7 @@ const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewPr
 
   return (
     <Card
-      style={surfaceCardStyle}
+      style={surfaceCardStyle(mode)}
       title={
         <Space>
           <ClockCircleOutlined />
@@ -59,14 +66,14 @@ const DayView = ({ focusedDate, appointments, onEdit, onCreateAt }: AgendaViewPr
               >
                 <Flex gap={12} align="flex-start">
                   <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
-                  <Flex vertical gap={2} style={{ width: '100%' }}>
+                  <Flex vertical gap={2} style={contentFullWidthStyle}>
                     <Typography.Text strong>{appointment.title}</Typography.Text>
                     <Typography.Text type="secondary">{timeLabel}</Typography.Text>
                     {appointment.location ? (
                       <Typography.Text type="secondary">{appointment.location}</Typography.Text>
                     ) : null}
                     {appointment.description ? (
-                      <Typography.Paragraph style={{ marginBottom: 0 }} ellipsis={{ rows: 2 }}>
+                      <Typography.Paragraph style={paragraphNoMarginStyle} ellipsis={{ rows: 2 }}>
                         {appointment.description}
                       </Typography.Paragraph>
                     ) : null}

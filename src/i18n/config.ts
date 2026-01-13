@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { resources, type AppLanguage } from './resources';
 
-export const LANGUAGE_STORAGE_KEY = 'agenda_i18n_language';
+export const LANGUAGE_STORAGE_KEY = 'poc_fe_react_calendar_i18n_language';
 
 const fallbackLanguage: AppLanguage = 'it';
 

@@ -1,23 +1,161 @@
-import type { ThemeConfig } from 'antd';
+import { theme, type ThemeConfig } from 'antd';
+import { coreColors, getModeThemePalette, type ColorMode } from './colors';
 
-export const antdTheme: ThemeConfig = {
-  token: {
-    colorPrimary: '#2b7fff',
-    borderRadius: 10,
-    colorText: '#163150',
-    colorBgLayout: 'transparent',
-    fontFamily: 'Segoe UI Variable, Segoe UI, Helvetica Neue, Arial, sans-serif',
-  },
-  components: {
-    Card: {
-      headerBg: 'transparent',
+export type { ColorMode } from './colors';
+
+export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
+  const isDark = mode === 'dark';
+  const palette = getModeThemePalette(mode);
+
+  return {
+    algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+    token: {
+      colorPrimary: coreColors.primary,
+      colorPrimaryHover: coreColors.primaryHover,
+      colorPrimaryActive: coreColors.primaryActive,
+      colorInfo: coreColors.primary,
+      borderRadius: 10,
       borderRadiusLG: 16,
+      borderRadiusSM: 8,
+      colorSuccess: coreColors.success,
+      colorWarning: coreColors.warning,
+      colorError: coreColors.danger,
+      colorText: palette.textPrimary,
+      colorTextSecondary: palette.textSecondary,
+      colorTextTertiary: palette.textTertiary,
+      colorTextHeading: palette.titleColor,
+      colorTextDescription: palette.textSecondary,
+      colorTextLabel: palette.textSecondary,
+      colorTextLightSolid: palette.textOnSolid,
+      colorBgBase: palette.shellBackground,
+      colorBgLayout: 'transparent',
+      colorBgContainer: palette.surfaceBackground,
+      colorBgElevated: palette.surfaceBackgroundElevated,
+      colorBgSpotlight: palette.subtleBackground,
+      colorBgMask: palette.overlayMask,
+      colorFillAlter: palette.mutedBackground,
+      colorFillContent: palette.subtleBackground,
+      colorFillContentHover: palette.controlItemHover,
+      colorBorder: palette.surfaceBorder,
+      colorBorderSecondary: palette.subtleBorder,
+      colorSplit: palette.subtleBorder,
+      controlItemBgHover: palette.controlItemHover,
+      controlItemBgActive: palette.controlItemActive,
+      controlItemBgActiveHover: palette.controlItemActiveHover,
+      controlOutline: palette.focusRing,
+      boxShadow: palette.elevatedShadow,
+      boxShadowSecondary: palette.surfaceShadow,
+      fontFamily: 'Segoe UI Variable, Segoe UI, Helvetica Neue, Arial, sans-serif',
     },
-    Button: {
-      borderRadius: 10,
+    components: {
+      Layout: {
+        headerBg: palette.surfaceBackgroundElevated,
+        bodyBg: 'transparent',
+        footerBg: 'transparent',
+        siderBg: palette.surfaceBackgroundElevated,
+        triggerBg: palette.subtleBackground,
+        triggerColor: palette.textPrimary,
+        lightSiderBg: palette.surfaceBackgroundElevated,
+        lightTriggerBg: palette.subtleBackground,
+        lightTriggerColor: palette.textPrimary,
+      },
+      Card: {
+        headerBg: 'transparent',
+        actionsBg: palette.mutedBackground,
+        extraColor: palette.textSecondary,
+        borderRadiusLG: 16,
+      },
+      Button: {
+        borderRadius: 10,
+        primaryColor: palette.textOnSolid,
+        defaultBg: palette.subtleBackground,
+        defaultColor: palette.textPrimary,
+        defaultBorderColor: palette.surfaceBorder,
+        defaultHoverBg: palette.mutedBackground,
+        defaultHoverColor: palette.titleColor,
+        defaultHoverBorderColor: coreColors.primary,
+        defaultActiveBg: palette.controlItemActive,
+        defaultActiveColor: palette.titleColor,
+        defaultActiveBorderColor: coreColors.primaryActive,
+        textHoverBg: palette.controlItemHover,
+        linkHoverBg: 'transparent',
+        defaultShadow: 'none',
+        primaryShadow: 'none',
+        dangerShadow: 'none',
+      },
+      Segmented: {
+        borderRadius: 10,
+        trackBg: palette.mutedBackground,
+        itemColor: palette.textSecondary,
+        itemHoverColor: palette.textPrimary,
+        itemHoverBg: palette.controlItemHover,
+        itemActiveBg: palette.controlItemActive,
+        itemSelectedBg: palette.surfaceBackgroundElevated,
+        itemSelectedColor: palette.titleColor,
+      },
+      Modal: {
+        titleColor: palette.titleColor,
+        headerBg: palette.surfaceBackgroundElevated,
+        contentBg: palette.surfaceBackgroundElevated,
+        footerBg: palette.surfaceBackgroundElevated,
+      },
+      Input: {
+        addonBg: palette.mutedBackground,
+        hoverBorderColor: coreColors.primary,
+        activeBorderColor: coreColors.primary,
+        hoverBg: palette.surfaceBackgroundElevated,
+        activeBg: palette.surfaceBackgroundElevated,
+        activeShadow: `0 0 0 3px ${palette.focusRing}`,
+        errorActiveShadow: `0 0 0 3px ${palette.dangerFocusRing}`,
+        warningActiveShadow: `0 0 0 3px ${palette.warningFocusRing}`,
+      },
+      Select: {
+        selectorBg: palette.surfaceBackgroundElevated,
+        clearBg: palette.surfaceBackgroundElevated,
+        optionActiveBg: palette.controlItemHover,
+        optionSelectedBg: palette.controlItemActive,
+        optionSelectedColor: palette.titleColor,
+        hoverBorderColor: coreColors.primary,
+        activeBorderColor: coreColors.primary,
+        activeOutlineColor: palette.focusRing,
+        multipleItemBg: palette.mutedBackground,
+        multipleItemBorderColor: palette.subtleBorder,
+      },
+      DatePicker: {
+        hoverBorderColor: coreColors.primary,
+        activeBorderColor: coreColors.primary,
+        activeShadow: `0 0 0 3px ${palette.focusRing}`,
+        cellHoverBg: palette.controlItemHover,
+        cellActiveWithRangeBg: palette.controlItemActive,
+        cellHoverWithRangeBg: palette.controlItemActiveHover,
+        cellBgDisabled: palette.mutedBackground,
+        cellRangeBorderColor: coreColors.primary,
+      },
+      Collapse: {
+        headerBg: palette.mutedBackground,
+        contentBg: palette.surfaceBackgroundElevated,
+        borderlessContentBg: palette.surfaceBackgroundElevated,
+      },
+      Form: {
+        labelColor: palette.textSecondary,
+        labelRequiredMarkColor: coreColors.danger,
+      },
+      List: {
+        headerBg: 'transparent',
+        footerBg: 'transparent',
+      },
+      Tag: {
+        defaultBg: palette.controlItemHover,
+        defaultColor: palette.textPrimary,
+        solidTextColor: palette.textOnSolid,
+      },
+      Switch: {
+        handleBg: palette.surfaceBackgroundElevated,
+      },
+      Typography: {
+        titleMarginTop: 0,
+        titleMarginBottom: 0,
+      },
     },
-    Segmented: {
-      borderRadius: 10,
-    },
-  },
+  };
 };

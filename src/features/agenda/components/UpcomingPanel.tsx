@@ -2,6 +2,7 @@ import { DeleteOutlined, EditOutlined } from '@ant-design/icons';
 import { Button, Card, Divider, Empty, List, Space, Tag, Typography } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
 import type { Appointment } from '../../appointments/types';
 import dayjs, {
   appointmentOverlapsRange,
@@ -10,7 +11,7 @@ import dayjs, {
   sortByStartDate,
   type CalendarView,
 } from '../../../lib/date';
-import { eventDotTagStyle, surfaceCardStyle } from '../../../theme/layout';
+import { compactListItemStyle, eventDotTagStyle, surfaceCardStyle } from '../../../theme/layout';
 
 interface UpcomingPanelProps {
   appointments: Appointment[];
@@ -22,6 +23,7 @@ interface UpcomingPanelProps {
 
 const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelete }: UpcomingPanelProps) => {
   const { t } = useTranslation();
+  const { mode } = useAppearance();
   const now = dayjs();
   const visibleRange = getRangeForView(currentView, focusedDate);
 
@@ -44,7 +46,7 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
   ).slice(0, 8);
 
   return (
-    <Card style={surfaceCardStyle} title={t('panel.title')}>
+    <Card style={surfaceCardStyle(mode)} title={t('panel.title')}>
       <Typography.Text type="secondary">
         {t('panel.activePeriod', { period: formatViewTitle(currentView, focusedDate) })}
       </Typography.Text>
@@ -60,7 +62,7 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
           dataSource={currentRangeAppointments}
           renderItem={(appointment) => (
             <List.Item
-              style={{ paddingBlock: 8 }}
+              style={compactListItemStyle}
               actions={[
                 <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => onEdit(appointment)} />,
                 <Button
@@ -104,7 +106,7 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
           dataSource={upcomingAppointments}
           renderItem={(appointment) => (
             <List.Item
-              style={{ paddingBlock: 8 }}
+              style={compactListItemStyle}
               actions={[
                 <Button key="edit" type="text" icon={<EditOutlined />} onClick={() => onEdit(appointment)} />,
               ]}

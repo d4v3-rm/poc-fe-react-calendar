@@ -20,6 +20,8 @@ import { z } from 'zod';
 import type { Appointment, AppointmentDraft } from '../../appointments/types';
 import { buildIsoFromInput, toDateInputValue, toDateTimeInputValue } from '../../../lib/date';
 import dayjs from '../../../lib/date';
+import { appointmentColorPresets, defaultAppointmentColor } from '../../../theme/colors';
+import { datePickerStyle } from '../../../theme/layout';
 
 interface AppointmentFormModalProps {
   open: boolean;
@@ -103,7 +105,7 @@ const buildDefaultValues = (
     start: allDay ? start.format('YYYY-MM-DD') : start.format('YYYY-MM-DDTHH:mm'),
     end: allDay ? end.format('YYYY-MM-DD') : end.format('YYYY-MM-DDTHH:mm'),
     allDay,
-    color: '#2b7fff',
+    color: defaultAppointmentColor,
   };
 };
 
@@ -128,13 +130,11 @@ const AppointmentFormModal = ({
 
   const schema = useMemo(() => buildAppointmentSchema(t), [t]);
   const colorOptions = useMemo(
-    () => [
-      { value: '#2b7fff', label: t('form.colors.blueTeams') },
-      { value: '#00a78e', label: t('form.colors.green') },
-      { value: '#f59f00', label: t('form.colors.amber') },
-      { value: '#e34f4f', label: t('form.colors.red') },
-      { value: '#9055f5', label: t('form.colors.violet') },
-    ],
+    () =>
+      appointmentColorPresets.map((preset) => ({
+        value: preset.value,
+        label: t(`form.colors.${preset.key}`),
+      })),
     [t],
   );
 
@@ -273,7 +273,7 @@ const AppointmentFormModal = ({
             control={control}
             render={({ field }) => (
               <DatePicker
-                style={{ width: '100%' }}
+                style={datePickerStyle}
                 value={toPickerDate(field.value)}
                 format={allDay ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm'}
                 showTime={allDay ? false : { format: 'HH:mm' }}
@@ -293,7 +293,7 @@ const AppointmentFormModal = ({
             control={control}
             render={({ field }) => (
               <DatePicker
-                style={{ width: '100%' }}
+                style={datePickerStyle}
                 value={toPickerDate(field.value)}
                 format={allDay ? 'YYYY-MM-DD' : 'YYYY-MM-DD HH:mm'}
                 showTime={allDay ? false : { format: 'HH:mm' }}

@@ -1,10 +1,16 @@
-import { GlobalOutlined, LeftOutlined, PlusOutlined, RightOutlined } from '@ant-design/icons';
+import {
+  LeftOutlined,
+  PlusOutlined,
+  RightOutlined,
+} from '@ant-design/icons';
 import { Button, Card, DatePicker, Flex, Segmented, Space, Typography } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatViewTitle, normalizeLocale, type CalendarView } from '../../../lib/date';
-import { surfaceCardStyle } from '../../../theme/layout';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
+import { formatViewTitle, type CalendarView } from '../../../lib/date';
+import { surfaceCardStyle, toolbarTitleStyle } from '../../../theme/layout';
+import AgendaPreferencesModal from './AgendaPreferencesModal';
 
 interface AgendaToolbarProps {
   view: CalendarView;
@@ -27,7 +33,8 @@ const AgendaToolbar = ({
   onFocusDate,
   onCreate,
 }: AgendaToolbarProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { mode } = useAppearance();
 
   const viewOptions = useMemo(
     () => [
@@ -39,19 +46,18 @@ const AgendaToolbar = ({
     [t],
   );
 
-  const language = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
-
   return (
-    <Card style={surfaceCardStyle}>
+    <Card style={surfaceCardStyle(mode)}>
       <Flex wrap align="center" justify="space-between" gap={12}>
-        <Space wrap size={8}>
+        <Space wrap size={10}>
+          <AgendaPreferencesModal />
           <Button icon={<LeftOutlined />} onClick={onPrevious} />
           <Button icon={<RightOutlined />} onClick={onNext} />
           <Button onClick={onToday}>{t('common.today')}</Button>
           <DatePicker allowClear={false} value={focusedDate} onChange={(date) => date && onFocusDate(date)} />
         </Space>
 
-        <Typography.Title level={4} style={{ margin: 0, color: '#193158' }}>
+        <Typography.Title level={4} style={toolbarTitleStyle(mode)}>
           {formatViewTitle(view, focusedDate)}
         </Typography.Title>
 
@@ -61,21 +67,7 @@ const AgendaToolbar = ({
             options={viewOptions}
             onChange={(value) => onViewChange(value as CalendarView)}
           />
-          <Space size={6}>
-            <GlobalOutlined />
-            <Typography.Text type="secondary">{t('common.language')}</Typography.Text>
-            <Segmented
-              size="small"
-              value={language}
-              options={[
-                { label: t('language.it'), value: 'it' },
-                { label: t('language.en'), value: 'en' },
-              ]}
-              onChange={(value) => {
-                void i18n.changeLanguage(value as string);
-              }}
-            />
-          </Space>
+
           <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
             {t('common.newAppointment')}
           </Button>

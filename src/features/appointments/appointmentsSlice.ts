@@ -1,9 +1,10 @@
 import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
 import dayjs, { normalizeLocale } from '../../lib/date';
 import i18n from '../../i18n/config';
+import { appointmentColorPalette } from '../../theme/colors';
 import type { Appointment, AppointmentDraft } from './types';
 
-export const APPOINTMENTS_STORAGE_KEY = 'teams_agenda_appointments_v1';
+export const APPOINTMENTS_STORAGE_KEY = 'poc_fe_react_calendar_appointments_v1';
 
 interface AppointmentsState {
   items: Appointment[];
@@ -22,7 +23,7 @@ const buildSeedAppointments = (): Appointment[] => {
       start: now.hour(9).minute(30).second(0).millisecond(0).toISOString(),
       end: now.hour(10).minute(0).second(0).millisecond(0).toISOString(),
       allDay: false,
-      color: '#2b7fff',
+      color: appointmentColorPalette.blueTeams,
     },
     {
       id: nanoid(),
@@ -32,7 +33,7 @@ const buildSeedAppointments = (): Appointment[] => {
       start: now.add(1, 'day').hour(14).minute(0).second(0).millisecond(0).toISOString(),
       end: now.add(1, 'day').hour(15).minute(30).second(0).millisecond(0).toISOString(),
       allDay: false,
-      color: '#00a78e',
+      color: appointmentColorPalette.green,
     },
     {
       id: nanoid(),
@@ -42,7 +43,7 @@ const buildSeedAppointments = (): Appointment[] => {
       start: now.add(3, 'day').startOf('day').toISOString(),
       end: now.add(3, 'day').endOf('day').toISOString(),
       allDay: true,
-      color: '#f59f00',
+      color: appointmentColorPalette.amber,
     },
   ];
 };

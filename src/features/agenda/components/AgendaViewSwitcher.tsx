@@ -1,4 +1,4 @@
-﻿import type { CalendarView } from '../../../lib/date';
+import type { CalendarView } from '../../../lib/date';
 import type { AgendaViewProps } from '../views/ViewTypes';
 import DayView from '../views/DayView';
 import WeekView from '../views/WeekView';

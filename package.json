@@ -1,11 +1,27 @@
 {
-  "name": "test-2",
+  "name": "poc-fe-react-calendar",
   "private": true,
   "version": "0.0.0",
+  "description": "POC calendar agenda app built with React, Vite, TypeScript, Ant Design, Redux Toolkit, React Hook Form, Zod and i18n.",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "vite",
+    "typescript",
+    "ant-design",
+    "calendar",
+    "agenda",
+    "redux-toolkit",
+    "i18n"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
     "lint": "eslint .",
     "preview": "vite preview"
   },

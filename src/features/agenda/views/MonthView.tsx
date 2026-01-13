@@ -1,12 +1,21 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useAppearance } from '../../../app/providers/AppearanceContext';
 import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
-import { eventDotTagStyle, softEventButtonStyle, surfaceCardStyle } from '../../../theme/layout';
+import {
+  compactMutedTextStyle,
+  dayLabelStyle,
+  eventDotTagStyle,
+  monthGridDayCardStyle,
+  softEventButtonStyle,
+  surfaceCardStyle,
+} from '../../../theme/layout';
 import type { AgendaViewProps } from './ViewTypes';
 
 const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }: AgendaViewProps) => {
   const { t } = useTranslation();
+  const { mode } = useAppearance();
   const monthStart = focusedDate.startOf('month');
   const gridStart = monthStart.startOf('isoWeek');
   const gridDays = Array.from({ length: 42 }, (_, index) => gridStart.add(index, 'day'));
@@ -14,7 +23,7 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
 
   return (
     <Card
-      style={surfaceCardStyle}
+      style={surfaceCardStyle(mode)}
       title={
         <Space>
           <Typography.Text strong>{t('views.month.title')}</Typography.Text>
@@ -25,7 +34,7 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
         <Row gutter={[8, 8]}>
           {weekLabels.map((label, index) => (
             <Col key={`${label}-${index}`} flex="1 0 14%">
-              <Typography.Text type="secondary" style={{ textTransform: 'uppercase', fontSize: 11 }}>
+              <Typography.Text type="secondary" style={dayLabelStyle}>
                 {label}
               </Typography.Text>
             </Col>
@@ -40,18 +49,12 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
               appointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
             );
             const isOutsideMonth = day.month() !== focusedDate.month();
-            const isToday = day.isSame(dayjs(), 'day');
 
             return (
               <Col key={day.toISOString()} flex="1 0 14%">
                 <Card
                   size="small"
-                  style={{
-                    minHeight: 130,
-                    borderColor: isToday ? '#2b7fff' : '#dde6f1',
-                    boxShadow: isToday ? 'inset 0 0 0 1px rgba(43,127,255,0.2)' : 'none',
-                    background: isOutsideMonth ? '#f6f8fc' : '#ffffff',
-                  }}
+                  style={monthGridDayCardStyle(mode, isOutsideMonth)}
                 >
                   <Flex justify="space-between" align="center" gap={4}>
                     <Button type="text" size="small" onClick={() => onFocusDate(day, 'day')}>
@@ -77,12 +80,11 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
                           type="text"
                           block
                           onClick={() => onEdit(appointment)}
-                          style={{
-                            ...softEventButtonStyle,
+                          style={softEventButtonStyle(mode, {
                             paddingBlock: 4,
                             paddingInline: 6,
                             borderRadius: 8,
-                          }}
+                          })}
                         >
                           <Space size={6}>
                             <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
@@ -95,7 +97,7 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
                     })}
 
                     {dayAppointments.length > 3 ? (
-                      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      <Typography.Text type="secondary" style={compactMutedTextStyle}>
                         {t('views.month.more', { count: dayAppointments.length - 3 })}
                       </Typography.Text>
                     ) : null}

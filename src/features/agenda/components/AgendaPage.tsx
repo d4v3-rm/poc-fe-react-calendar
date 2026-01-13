@@ -1,4 +1,4 @@
-﻿import { Col, Layout, Row } from 'antd';
+import { Col, Layout, Row } from 'antd';
 import AgendaToolbar from './AgendaToolbar';
 import AppointmentFormModal from './AppointmentFormModal';
 import UpcomingPanel from './UpcomingPanel';

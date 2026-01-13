@@ -1,4 +1,4 @@
-﻿import type { Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import type { CalendarView } from '../../../lib/date';
 import type { Appointment } from '../../appointments/types';
 
