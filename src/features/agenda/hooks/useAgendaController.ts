@@ -7,7 +7,11 @@ import {
   deleteAppointment,
   updateAppointment,
 } from '../../../features/appointments/appointmentsSlice';
-import type { Appointment, AppointmentDraft } from '../../../features/appointments/types';
+import type {
+  Appointment,
+  AppointmentDraft,
+  AppointmentDropPayload,
+} from '../../../features/appointments/types';
 import {
   goToNext,
   goToPrevious,
@@ -17,6 +21,12 @@ import {
 } from '../../../features/calendar/calendarSlice';
 import dayjs, { type CalendarView } from '../../../lib/date';
 import type { AgendaViewProps } from '../views/ViewTypes';
+import {
+  defaultAgendaFilters,
+  filterAppointments,
+  type AppointmentColorFilter,
+} from '../utils/filters';
+import { buildRescheduledAppointment } from '../utils/reschedule';
 
 export interface DraftRange {
   start: Dayjs;
@@ -28,6 +38,8 @@ export interface AgendaController {
   currentView: CalendarView;
   focusedDate: Dayjs;
   appointments: Appointment[];
+  searchQuery: string;
+  colorFilter: AppointmentColorFilter;
   modalOpen: boolean;
   editingAppointment: Appointment | null;
   draftRange: DraftRange | null;
@@ -37,11 +49,15 @@ export interface AgendaController {
   goNext: () => void;
   goToday: () => void;
   focusDate: (date: Dayjs, view?: CalendarView) => void;
+  setSearchQuery: (query: string) => void;
+  setColorFilter: (color: AppointmentColorFilter) => void;
+  clearFilters: () => void;
   openCreateModal: (start?: Dayjs, end?: Dayjs, allDay?: boolean) => void;
   openEditModal: (appointment: Appointment) => void;
   closeModal: () => void;
   deleteAppointmentById: (id: string) => void;
   submitAppointment: (draft: AppointmentDraft, id?: string) => void;
+  dropAppointmentAt: (payload: AppointmentDropPayload, targetDate: Dayjs) => void;
 }
 
 export const useAgendaController = (): AgendaController => {
@@ -49,6 +65,8 @@ export const useAgendaController = (): AgendaController => {
   const { currentView, focusedDate: focusedDateIso } = useAppSelector((state) => state.calendar);
   const appointments = useAppSelector((state) => state.appointments.items);
   const focusedDate = useMemo(() => dayjs(focusedDateIso), [focusedDateIso]);
+  const [searchQuery, setSearchQuery] = useState(defaultAgendaFilters.search);
+  const [colorFilter, setColorFilter] = useState<AppointmentColorFilter>(defaultAgendaFilters.color);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
@@ -57,6 +75,11 @@ export const useAgendaController = (): AgendaController => {
   useEffect(() => {
     window.localStorage.setItem(APPOINTMENTS_STORAGE_KEY, JSON.stringify(appointments));
   }, [appointments]);
+
+  const filteredAppointments = useMemo(
+    () => filterAppointments(appointments, { search: searchQuery, color: colorFilter }),
+    [appointments, colorFilter, searchQuery],
+  );
 
   const focusDate = useCallback(
     (date: Dayjs, view?: CalendarView) => {
@@ -80,11 +103,18 @@ export const useAgendaController = (): AgendaController => {
     [focusedDate],
   );
 
-  const openEditModal = useCallback((appointment: Appointment) => {
-    setEditingAppointment(appointment);
-    setDraftRange(null);
-    setModalOpen(true);
-  }, []);
+  const openEditModal = useCallback(
+    (appointment: Appointment) => {
+      const sourceId = appointment.sourceId ?? appointment.id;
+      const sourceAppointment =
+        appointments.find((currentAppointment) => currentAppointment.id === sourceId) ?? appointment;
+
+      setEditingAppointment(sourceAppointment);
+      setDraftRange(null);
+      setModalOpen(true);
+    },
+    [appointments],
+  );
 
   const closeModal = useCallback(() => {
     setModalOpen(false);
@@ -94,13 +124,16 @@ export const useAgendaController = (): AgendaController => {
 
   const deleteAppointmentById = useCallback(
     (id: string) => {
-      dispatch(deleteAppointment(id));
+      const fallbackSourceId = id.includes('__') ? id.split('__')[0] : id;
+      const sourceId = appointments.some((appointment) => appointment.id === id) ? id : fallbackSourceId;
 
-      if (editingAppointment?.id === id) {
+      dispatch(deleteAppointment(sourceId));
+
+      if (editingAppointment?.id === sourceId) {
         closeModal();
       }
     },
-    [closeModal, dispatch, editingAppointment?.id],
+    [appointments, closeModal, dispatch, editingAppointment?.id],
   );
 
   const submitAppointment = useCallback(
@@ -116,21 +149,39 @@ export const useAgendaController = (): AgendaController => {
     [closeModal, dispatch],
   );
 
+  const dropAppointmentAt = useCallback(
+    (payload: AppointmentDropPayload, targetDate: Dayjs) => {
+      const sourceId = payload.sourceId || payload.appointmentId;
+      const sourceAppointment = appointments.find((appointment) => appointment.id === sourceId);
+
+      if (!sourceAppointment) {
+        return;
+      }
+
+      const updated = buildRescheduledAppointment(sourceAppointment, payload, targetDate);
+      dispatch(updateAppointment(updated));
+    },
+    [appointments, dispatch],
+  );
+
   const viewProps = useMemo<AgendaViewProps>(
     () => ({
       focusedDate,
-      appointments,
+      appointments: filteredAppointments,
       onEdit: openEditModal,
       onCreateAt: openCreateModal,
       onFocusDate: focusDate,
+      onDropAppointment: dropAppointmentAt,
     }),
-    [appointments, focusDate, focusedDate, openCreateModal, openEditModal],
+    [dropAppointmentAt, filteredAppointments, focusDate, focusedDate, openCreateModal, openEditModal],
   );
 
   return {
     currentView,
     focusedDate,
-    appointments,
+    appointments: filteredAppointments,
+    searchQuery,
+    colorFilter,
     modalOpen,
     editingAppointment,
     draftRange,
@@ -140,10 +191,17 @@ export const useAgendaController = (): AgendaController => {
     goNext: () => dispatch(goToNext()),
     goToday: () => dispatch(goToToday()),
     focusDate,
+    setSearchQuery,
+    setColorFilter,
+    clearFilters: () => {
+      setSearchQuery(defaultAgendaFilters.search);
+      setColorFilter(defaultAgendaFilters.color);
+    },
     openCreateModal,
     openEditModal,
     closeModal,
     deleteAppointmentById,
     submitAppointment,
+    dropAppointmentAt,
   };
 };

@@ -4,6 +4,7 @@ import localeData from 'dayjs/plugin/localeData';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import 'dayjs/locale/en';
 import 'dayjs/locale/it';
+import type { RecurrenceRule } from '../features/appointments/types';
 
 dayjs.extend(isoWeek);
 dayjs.extend(localeData);
@@ -26,6 +27,137 @@ export const setDayjsLocale = (language: string | undefined): void => {
 setDayjsLocale('it');
 
 export type CalendarView = 'day' | 'week' | 'month' | 'year';
+
+export const defaultRecurrenceRule: RecurrenceRule = {
+  frequency: 'none',
+  interval: 1,
+  until: null,
+};
+
+interface RecurrenceRuleLike {
+  frequency?: string;
+  interval?: number;
+  until?: string | null;
+}
+
+const recurrenceUnits = {
+  daily: 'day',
+  weekly: 'week',
+  monthly: 'month',
+  yearly: 'year',
+} as const;
+
+const isRecurrenceFrequency = (frequency: string): frequency is keyof typeof recurrenceUnits => {
+  return frequency in recurrenceUnits;
+};
+
+export const normalizeRecurrenceRule = (rule: RecurrenceRuleLike | null | undefined): RecurrenceRule => {
+  if (!rule) {
+    return { ...defaultRecurrenceRule };
+  }
+
+  const interval = Number.isFinite(rule.interval) ? Math.max(1, Math.floor(rule.interval as number)) : 1;
+  const frequency = typeof rule.frequency === 'string' ? rule.frequency : 'none';
+
+  if (frequency === 'none') {
+    return {
+      frequency: 'none',
+      interval: 1,
+      until: null,
+    };
+  }
+
+  if (!isRecurrenceFrequency(frequency)) {
+    return { ...defaultRecurrenceRule };
+  }
+
+  const until = typeof rule.until === 'string' && dayjs(rule.until).isValid() ? dayjs(rule.until).toISOString() : null;
+
+  return {
+    frequency,
+    interval,
+    until,
+  };
+};
+
+export const hasRecurrence = (rule: RecurrenceRule | null | undefined): boolean => {
+  if (!rule) {
+    return false;
+  }
+
+  return rule.frequency !== 'none';
+};
+
+interface ExpandableAppointmentLike {
+  id: string;
+  start: string;
+  end: string;
+  recurrence?: RecurrenceRuleLike | null;
+}
+
+export const expandRecurringAppointmentsInRange = <T extends ExpandableAppointmentLike>(
+  appointments: T[],
+  rangeStart: Dayjs,
+  rangeEnd: Dayjs,
+): Array<T & { sourceId: string }> => {
+  const expanded: Array<T & { sourceId: string }> = [];
+
+  appointments.forEach((appointment) => {
+    const baseStart = dayjs(appointment.start);
+    const baseEnd = dayjs(appointment.end);
+
+    if (!baseStart.isValid() || !baseEnd.isValid()) {
+      return;
+    }
+
+    const normalizedRule = normalizeRecurrenceRule(appointment.recurrence);
+    const durationMs = Math.max(baseEnd.diff(baseStart, 'millisecond'), 1);
+
+    if (!hasRecurrence(normalizedRule)) {
+      if (baseEnd.isAfter(rangeStart) && baseStart.isBefore(rangeEnd)) {
+        expanded.push({
+          ...appointment,
+          sourceId: appointment.id,
+        });
+      }
+      return;
+    }
+
+    const until = normalizedRule.until ? dayjs(normalizedRule.until) : null;
+    const recurrenceUnit = recurrenceUnits[normalizedRule.frequency as keyof typeof recurrenceUnits];
+
+    let occurrenceStart = baseStart;
+    let guard = 0;
+
+    while (guard < 3000 && occurrenceStart.isBefore(rangeEnd)) {
+      if (until && occurrenceStart.isAfter(until)) {
+        break;
+      }
+
+      const occurrenceEnd = occurrenceStart.add(durationMs, 'millisecond');
+      if (occurrenceEnd.isAfter(rangeStart) && occurrenceStart.isBefore(rangeEnd)) {
+        const occurrenceId = `${appointment.id}__${occurrenceStart.toISOString()}`;
+        expanded.push({
+          ...appointment,
+          id: occurrenceId,
+          start: occurrenceStart.toISOString(),
+          end: occurrenceEnd.toISOString(),
+          sourceId: appointment.id,
+        });
+      }
+
+      const nextOccurrence = occurrenceStart.add(normalizedRule.interval, recurrenceUnit);
+      if (!nextOccurrence.isValid() || nextOccurrence.isSame(occurrenceStart)) {
+        break;
+      }
+
+      occurrenceStart = nextOccurrence;
+      guard += 1;
+    }
+  });
+
+  return sortByStartDate(expanded);
+};
 
 export interface ViewRange {
   start: Dayjs;

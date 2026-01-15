@@ -79,6 +79,14 @@ export const datePickerStyle: CSSProperties = {
   width: '100%',
 };
 
+export const toolbarSearchInputStyle: CSSProperties = {
+  width: 240,
+};
+
+export const toolbarFilterSelectStyle: CSSProperties = {
+  minWidth: 170,
+};
+
 export const compactListItemStyle: CSSProperties = {
   paddingBlock: 8,
 };

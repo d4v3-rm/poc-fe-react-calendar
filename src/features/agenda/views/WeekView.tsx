@@ -2,7 +2,11 @@ import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAppearance } from '../../../app/providers/AppearanceContext';
-import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
+import dayjs, {
+  appointmentOverlapsRange,
+  expandRecurringAppointmentsInRange,
+  sortByStartDate,
+} from '../../../lib/date';
 import {
   contentFullWidthStyle,
   dayLabelStyle,
@@ -14,13 +18,16 @@ import {
   surfaceCardStyle,
   weekDayCardStyle,
 } from '../../../theme/layout';
+import { getAppointmentDropPayload, setAppointmentDragData } from '../utils/dragAndDrop';
 import type { AgendaViewProps } from './ViewTypes';
 
-const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewProps) => {
+const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit, onDropAppointment }: AgendaViewProps) => {
   const { t } = useTranslation();
   const { mode } = useAppearance();
   const weekStart = focusedDate.startOf('isoWeek');
+  const weekEnd = weekStart.add(1, 'week');
   const days = Array.from({ length: 7 }, (_, index) => weekStart.add(index, 'day'));
+  const weekAppointments = expandRecurringAppointmentsInRange(appointments, weekStart, weekEnd);
 
   return (
     <Card
@@ -38,7 +45,7 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
           const dayEnd = dayStart.add(1, 'day');
 
           const dayAppointments = sortByStartDate(
-            appointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
+            weekAppointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
           );
 
           return (
@@ -46,6 +53,17 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
               <Card
                 size="small"
                 style={weekDayCardStyle(mode)}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  const payload = getAppointmentDropPayload(event);
+                  if (!payload) {
+                    return;
+                  }
+
+                  onDropAppointment(payload, dayStart);
+                }}
               >
                 <Flex justify="space-between" align="flex-start" gap={8}>
                   <Flex vertical gap={0}>
@@ -81,6 +99,8 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit }: AgendaViewP
                           key={appointment.id}
                           type="text"
                           block
+                          draggable
+                          onDragStart={(event) => setAppointmentDragData(event, appointment)}
                           onClick={() => onEdit(appointment)}
                           style={softEventButtonStyle(mode)}
                         >

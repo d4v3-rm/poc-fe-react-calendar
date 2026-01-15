@@ -1,6 +1,6 @@
 import type { Dayjs } from 'dayjs';
 import type { CalendarView } from '../../../lib/date';
-import type { Appointment } from '../../appointments/types';
+import type { Appointment, AppointmentDropPayload } from '../../appointments/types';
 
 export interface AgendaViewProps {
   focusedDate: Dayjs;
@@ -8,4 +8,5 @@ export interface AgendaViewProps {
   onEdit: (appointment: Appointment) => void;
   onCreateAt: (start: Dayjs, end?: Dayjs, allDay?: boolean) => void;
   onFocusDate: (date: Dayjs, view?: CalendarView) => void;
+  onDropAppointment: (payload: AppointmentDropPayload, targetDate: Dayjs) => void;
 }

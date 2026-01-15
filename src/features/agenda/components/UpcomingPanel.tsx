@@ -6,6 +6,7 @@ import { useAppearance } from '../../../app/providers/AppearanceContext';
 import type { Appointment } from '../../appointments/types';
 import dayjs, {
   appointmentOverlapsRange,
+  expandRecurringAppointmentsInRange,
   formatViewTitle,
   getRangeForView,
   sortByStartDate,
@@ -26,6 +27,16 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
   const { mode } = useAppearance();
   const now = dayjs();
   const visibleRange = getRangeForView(currentView, focusedDate);
+  const currentRangeSource = expandRecurringAppointmentsInRange(
+    appointments,
+    visibleRange.start,
+    visibleRange.end,
+  );
+  const upcomingSource = expandRecurringAppointmentsInRange(
+    appointments,
+    now.startOf('day'),
+    now.add(90, 'day').endOf('day'),
+  );
 
   const renderTime = (appointment: Appointment): string => {
     if (appointment.allDay) {
@@ -36,13 +47,13 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
   };
 
   const currentRangeAppointments = sortByStartDate(
-    appointments.filter((appointment) =>
+    currentRangeSource.filter((appointment) =>
       appointmentOverlapsRange(appointment, visibleRange.start, visibleRange.end),
     ),
   );
 
   const upcomingAppointments = sortByStartDate(
-    appointments.filter((appointment) => dayjs(appointment.end).isAfter(now)),
+    upcomingSource.filter((appointment) => dayjs(appointment.end).isAfter(now)),
   ).slice(0, 8);
 
   return (
@@ -70,7 +81,7 @@ const UpcomingPanel = ({ appointments, focusedDate, currentView, onEdit, onDelet
                   type="text"
                   danger
                   icon={<DeleteOutlined />}
-                  onClick={() => onDelete(appointment.id)}
+                  onClick={() => onDelete(appointment.sourceId ?? appointment.id)}
                 />,
               ]}
             >

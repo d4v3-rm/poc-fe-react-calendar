@@ -4,6 +4,7 @@ import {
   Button,
   DatePicker,
   Form,
+  InputNumber,
   Input,
   Modal,
   Select,
@@ -17,8 +18,14 @@ import { useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
-import type { Appointment, AppointmentDraft } from '../../appointments/types';
-import { buildIsoFromInput, toDateInputValue, toDateTimeInputValue } from '../../../lib/date';
+import type { Appointment, AppointmentDraft, RecurrenceFrequency } from '../../appointments/types';
+import {
+  buildIsoFromInput,
+  defaultRecurrenceRule,
+  normalizeRecurrenceRule,
+  toDateInputValue,
+  toDateTimeInputValue,
+} from '../../../lib/date';
 import dayjs from '../../../lib/date';
 import { appointmentColorPresets, defaultAppointmentColor } from '../../../theme/colors';
 import { datePickerStyle } from '../../../theme/layout';
@@ -46,6 +53,13 @@ const buildAppointmentSchema = (t: TFunction) =>
       end: z.string().min(1, t('form.errors.endRequired')),
       allDay: z.boolean(),
       color: z.string().min(1, t('form.errors.colorRequired')),
+      recurrenceFrequency: z.enum(['none', 'daily', 'weekly', 'monthly', 'yearly']),
+      recurrenceInterval: z
+        .number()
+        .int()
+        .min(1, t('form.errors.recurrenceIntervalMin'))
+        .max(30, t('form.errors.recurrenceIntervalMax')),
+      recurrenceUntil: z.string().optional(),
     })
     .superRefine((values, ctx) => {
       const start = dayjs(values.start);
@@ -74,6 +88,31 @@ const buildAppointmentSchema = (t: TFunction) =>
           message: t('form.errors.endBeforeStart'),
         });
       }
+
+      if (values.recurrenceFrequency === 'none') {
+        return;
+      }
+
+      if (values.recurrenceUntil && !dayjs(values.recurrenceUntil).isValid()) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['recurrenceUntil'],
+          message: t('form.errors.recurrenceUntilInvalid'),
+        });
+      }
+
+      if (
+        values.recurrenceUntil &&
+        dayjs(values.recurrenceUntil).isValid() &&
+        start.isValid() &&
+        dayjs(values.recurrenceUntil).endOf('day').isBefore(start)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['recurrenceUntil'],
+          message: t('form.errors.recurrenceUntilBeforeStart'),
+        });
+      }
     });
 
 type AppointmentFormValues = z.infer<ReturnType<typeof buildAppointmentSchema>>;
@@ -83,6 +122,8 @@ const buildDefaultValues = (
   initialRange: AppointmentFormModalProps['initialRange'],
 ): AppointmentFormValues => {
   if (appointment) {
+    const recurrence = normalizeRecurrenceRule(appointment.recurrence);
+
     return {
       title: appointment.title,
       description: appointment.description,
@@ -91,6 +132,9 @@ const buildDefaultValues = (
       end: appointment.allDay ? toDateInputValue(appointment.end) : toDateTimeInputValue(appointment.end),
       allDay: appointment.allDay,
       color: appointment.color,
+      recurrenceFrequency: recurrence.frequency,
+      recurrenceInterval: recurrence.interval,
+      recurrenceUntil: recurrence.until ? toDateInputValue(recurrence.until) : '',
     };
   }
 
@@ -106,6 +150,9 @@ const buildDefaultValues = (
     end: allDay ? end.format('YYYY-MM-DD') : end.format('YYYY-MM-DDTHH:mm'),
     allDay,
     color: defaultAppointmentColor,
+    recurrenceFrequency: defaultRecurrenceRule.frequency,
+    recurrenceInterval: defaultRecurrenceRule.interval,
+    recurrenceUntil: '',
   };
 };
 
@@ -157,6 +204,8 @@ const AppointmentFormModal = ({
   }, [appointment, initialRange, open, reset]);
 
   const allDay = useWatch({ control, name: 'allDay' }) ?? false;
+  const recurrenceFrequency = useWatch({ control, name: 'recurrenceFrequency' }) ?? 'none';
+  const hasRecurrence = recurrenceFrequency !== 'none';
 
   const handleAllDayToggle = (checked: boolean) => {
     const currentStart = dayjs(getValues('start'));
@@ -187,6 +236,16 @@ const AppointmentFormModal = ({
       end: buildIsoFromInput(values.end, values.allDay, true),
       allDay: values.allDay,
       color: values.color,
+      recurrence:
+        values.recurrenceFrequency === 'none'
+          ? { ...defaultRecurrenceRule }
+          : {
+              frequency: values.recurrenceFrequency as RecurrenceFrequency,
+              interval: values.recurrenceInterval,
+              until: values.recurrenceUntil
+                ? dayjs(values.recurrenceUntil).endOf('day').toISOString()
+                : null,
+            },
     };
 
     onSubmit(payload, appointment?.id);
@@ -323,6 +382,68 @@ const AppointmentFormModal = ({
                     </Space>
                   ),
                 }))}
+              />
+            )}
+          />
+        </Form.Item>
+
+        <Form.Item label={t('form.fields.recurrence')}>
+          <Controller
+            name="recurrenceFrequency"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                options={[
+                  { value: 'none', label: t('form.recurrence.none') },
+                  { value: 'daily', label: t('form.recurrence.daily') },
+                  { value: 'weekly', label: t('form.recurrence.weekly') },
+                  { value: 'monthly', label: t('form.recurrence.monthly') },
+                  { value: 'yearly', label: t('form.recurrence.yearly') },
+                ]}
+              />
+            )}
+          />
+        </Form.Item>
+
+        <Form.Item
+          label={t('form.fields.repeatEvery')}
+          validateStatus={errors.recurrenceInterval ? 'error' : ''}
+          help={errors.recurrenceInterval?.message}
+        >
+          <Controller
+            name="recurrenceInterval"
+            control={control}
+            render={({ field }) => (
+              <InputNumber
+                min={1}
+                max={30}
+                value={field.value}
+                disabled={!hasRecurrence}
+                onChange={(value) => field.onChange(value ?? 1)}
+                addonAfter={t(`form.recurrence.${recurrenceFrequency}`)}
+                style={datePickerStyle}
+              />
+            )}
+          />
+        </Form.Item>
+
+        <Form.Item
+          label={t('form.fields.until')}
+          validateStatus={errors.recurrenceUntil ? 'error' : ''}
+          help={errors.recurrenceUntil?.message}
+        >
+          <Controller
+            name="recurrenceUntil"
+            control={control}
+            render={({ field }) => (
+              <DatePicker
+                allowClear
+                disabled={!hasRecurrence}
+                style={datePickerStyle}
+                value={field.value ? toPickerDate(field.value) : null}
+                format="YYYY-MM-DD"
+                onChange={(value) => field.onChange(value ? value.format('YYYY-MM-DD') : '')}
               />
             )}
           />

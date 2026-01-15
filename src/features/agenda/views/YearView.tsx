@@ -2,7 +2,11 @@ import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAppearance } from '../../../app/providers/AppearanceContext';
-import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
+import dayjs, {
+  appointmentOverlapsRange,
+  expandRecurringAppointmentsInRange,
+  sortByStartDate,
+} from '../../../lib/date';
 import {
   compactMutedTextStyle,
   contentFullWidthStyle,
@@ -13,13 +17,23 @@ import {
   surfaceCardStyle,
   yearMonthCardStyle,
 } from '../../../theme/layout';
+import { getAppointmentDropPayload, setAppointmentDragData } from '../utils/dragAndDrop';
 import type { AgendaViewProps } from './ViewTypes';
 
-const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }: AgendaViewProps) => {
+const YearView = ({
+  focusedDate,
+  appointments,
+  onCreateAt,
+  onEdit,
+  onFocusDate,
+  onDropAppointment,
+}: AgendaViewProps) => {
   const { t } = useTranslation();
   const { mode } = useAppearance();
   const yearStart = focusedDate.startOf('year');
+  const yearEnd = yearStart.add(1, 'year');
   const months = Array.from({ length: 12 }, (_, index) => yearStart.add(index, 'month'));
+  const yearAppointments = expandRecurringAppointmentsInRange(appointments, yearStart, yearEnd);
 
   return (
     <Card
@@ -36,7 +50,7 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
           const monthStart = monthDate.startOf('month');
           const monthEnd = monthStart.add(1, 'month');
           const monthAppointments = sortByStartDate(
-            appointments.filter((appointment) => appointmentOverlapsRange(appointment, monthStart, monthEnd)),
+            yearAppointments.filter((appointment) => appointmentOverlapsRange(appointment, monthStart, monthEnd)),
           );
 
           return (
@@ -44,6 +58,17 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
               <Card
                 size="small"
                 style={yearMonthCardStyle(mode)}
+                onDragOver={(event) => {
+                  event.preventDefault();
+                }}
+                onDrop={(event) => {
+                  const payload = getAppointmentDropPayload(event);
+                  if (!payload) {
+                    return;
+                  }
+
+                  onDropAppointment(payload, monthStart);
+                }}
                 title={monthDate.format('MMMM')}
                 extra={
                   <Space size={4}>
@@ -76,6 +101,8 @@ const YearView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }
                         key={appointment.id}
                         type="text"
                         block
+                        draggable
+                        onDragStart={(event) => setAppointmentDragData(event, appointment)}
                         onClick={() => onEdit(appointment)}
                         style={softEventButtonStyle(mode)}
                       >

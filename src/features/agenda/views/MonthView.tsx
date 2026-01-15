@@ -2,7 +2,11 @@ import { PlusOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Flex, Row, Space, Tag, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAppearance } from '../../../app/providers/AppearanceContext';
-import dayjs, { appointmentOverlapsRange, sortByStartDate } from '../../../lib/date';
+import dayjs, {
+  appointmentOverlapsRange,
+  expandRecurringAppointmentsInRange,
+  sortByStartDate,
+} from '../../../lib/date';
 import {
   compactMutedTextStyle,
   dayLabelStyle,
@@ -11,15 +15,25 @@ import {
   softEventButtonStyle,
   surfaceCardStyle,
 } from '../../../theme/layout';
+import { getAppointmentDropPayload, setAppointmentDragData } from '../utils/dragAndDrop';
 import type { AgendaViewProps } from './ViewTypes';
 
-const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate }: AgendaViewProps) => {
+const MonthView = ({
+  focusedDate,
+  appointments,
+  onCreateAt,
+  onEdit,
+  onFocusDate,
+  onDropAppointment,
+}: AgendaViewProps) => {
   const { t } = useTranslation();
   const { mode } = useAppearance();
   const monthStart = focusedDate.startOf('month');
   const gridStart = monthStart.startOf('isoWeek');
   const gridDays = Array.from({ length: 42 }, (_, index) => gridStart.add(index, 'day'));
+  const gridEnd = gridStart.add(42, 'day');
   const weekLabels = Array.from({ length: 7 }, (_, index) => gridStart.add(index, 'day').format('ddd'));
+  const gridAppointments = expandRecurringAppointmentsInRange(appointments, gridStart, gridEnd);
 
   return (
     <Card
@@ -46,7 +60,7 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
             const dayStart = day.startOf('day');
             const dayEnd = dayStart.add(1, 'day');
             const dayAppointments = sortByStartDate(
-              appointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
+              gridAppointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
             );
             const isOutsideMonth = day.month() !== focusedDate.month();
 
@@ -55,6 +69,17 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
                 <Card
                   size="small"
                   style={monthGridDayCardStyle(mode, isOutsideMonth)}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                  }}
+                  onDrop={(event) => {
+                    const payload = getAppointmentDropPayload(event);
+                    if (!payload) {
+                      return;
+                    }
+
+                    onDropAppointment(payload, dayStart);
+                  }}
                 >
                   <Flex justify="space-between" align="center" gap={4}>
                     <Button type="text" size="small" onClick={() => onFocusDate(day, 'day')}>
@@ -79,6 +104,8 @@ const MonthView = ({ focusedDate, appointments, onCreateAt, onEdit, onFocusDate 
                           key={appointment.id}
                           type="text"
                           block
+                          draggable
+                          onDragStart={(event) => setAppointmentDragData(event, appointment)}
                           onClick={() => onEdit(appointment)}
                           style={softEventButtonStyle(mode, {
                             paddingBlock: 4,

@@ -20,6 +20,9 @@ export const resources = {
         open: 'Apri',
         allDay: 'Tutto il giorno',
         language: 'Lingua',
+        searchAppointments: 'Cerca impegni',
+        allColors: 'Tutti i colori',
+        clearFilters: 'Azzera filtri',
       },
       views: {
         day: {
@@ -61,6 +64,9 @@ export const resources = {
           start: 'Inizio',
           end: 'Fine',
           color: 'Colore',
+          recurrence: 'Ricorrenza',
+          repeatEvery: 'Ripeti ogni',
+          until: 'Fino al',
         },
         placeholders: {
           title: 'Es. Kickoff progetto',
@@ -74,6 +80,13 @@ export const resources = {
           red: 'Rosso',
           violet: 'Viola',
         },
+        recurrence: {
+          none: 'Nessuna',
+          daily: 'Giorni',
+          weekly: 'Settimane',
+          monthly: 'Mesi',
+          yearly: 'Anni',
+        },
         errors: {
           titleMin: 'Inserisci almeno 2 caratteri',
           titleMax: 'Massimo 90 caratteri',
@@ -85,6 +98,10 @@ export const resources = {
           startInvalid: 'Data inizio non valida',
           endInvalid: 'Data fine non valida',
           endBeforeStart: "La fine deve essere successiva all'inizio",
+          recurrenceIntervalMin: 'Intervallo minimo: 1',
+          recurrenceIntervalMax: 'Intervallo massimo: 30',
+          recurrenceUntilInvalid: 'Data fine ricorrenza non valida',
+          recurrenceUntilBeforeStart: "La ricorrenza deve terminare dopo l'inizio",
         },
       },
       seeds: {
@@ -143,6 +160,9 @@ export const resources = {
         open: 'Open',
         allDay: 'All day',
         language: 'Language',
+        searchAppointments: 'Search appointments',
+        allColors: 'All colors',
+        clearFilters: 'Clear filters',
       },
       views: {
         day: {
@@ -184,6 +204,9 @@ export const resources = {
           start: 'Start',
           end: 'End',
           color: 'Color',
+          recurrence: 'Recurrence',
+          repeatEvery: 'Repeat every',
+          until: 'Until',
         },
         placeholders: {
           title: 'E.g. Project kickoff',
@@ -197,6 +220,13 @@ export const resources = {
           red: 'Red',
           violet: 'Violet',
         },
+        recurrence: {
+          none: 'None',
+          daily: 'Days',
+          weekly: 'Weeks',
+          monthly: 'Months',
+          yearly: 'Years',
+        },
         errors: {
           titleMin: 'Enter at least 2 characters',
           titleMax: 'Maximum 90 characters',
@@ -208,6 +238,10 @@ export const resources = {
           startInvalid: 'Invalid start date',
           endInvalid: 'Invalid end date',
           endBeforeStart: 'End must be after start',
+          recurrenceIntervalMin: 'Minimum interval: 1',
+          recurrenceIntervalMax: 'Maximum interval: 30',
+          recurrenceUntilInvalid: 'Invalid recurrence end date',
+          recurrenceUntilBeforeStart: 'Recurrence must end after the start date',
         },
       },
       seeds: {

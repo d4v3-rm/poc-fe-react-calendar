@@ -16,11 +16,16 @@ const AgendaPage = () => {
         <AgendaToolbar
           view={agenda.currentView}
           focusedDate={agenda.focusedDate}
+          searchQuery={agenda.searchQuery}
+          colorFilter={agenda.colorFilter}
           onViewChange={agenda.setCalendarView}
           onPrevious={agenda.goPrevious}
           onNext={agenda.goNext}
           onToday={agenda.goToday}
           onFocusDate={agenda.focusDate}
+          onSearchQueryChange={agenda.setSearchQuery}
+          onColorFilterChange={agenda.setColorFilter}
+          onClearFilters={agenda.clearFilters}
           onCreate={() => agenda.openCreateModal(agenda.focusedDate.hour(9), agenda.focusedDate.hour(10))}
         />
 
