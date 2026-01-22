@@ -40,10 +40,16 @@ The goal is to demonstrate a clean architecture with:
 - ✅ Appointment CRUD (create, update, delete)
 - ✅ Date navigation and focused period handling
 - ✅ Multi-view calendar rendering (day/week/month/year)
+- ✅ Appointment filtering and free-text search (title/description/location)
+- ✅ Recurring events (daily/weekly/monthly/yearly with interval and optional end date)
+- ✅ Drag-and-drop rescheduling across day/week/month/year views
 - ✅ Theme switch (light/dark) via preferences modal
 - ✅ Language switch (Italian/English)
 - ✅ Local persistence for appointments and user preferences
 - ✅ Zod-based validation integrated with React Hook Form
+- ✅ Automated tests with Vitest + React Testing Library
+- ✅ CI workflow for lint, typecheck, test, and build
+- ✅ Production chunk splitting strategy for improved bundle delivery
 
 ---
 
@@ -156,6 +162,8 @@ npm run build
 | `npm run dev` | Start development server |
 | `npm run lint` | Run ESLint checks |
 | `npm run typecheck` | Run TypeScript project checks |
+| `npm run test` | Run automated tests with Vitest |
+| `npm run test:watch` | Run tests in watch mode |
 | `npm run build` | Type-check + production build |
 | `npm run preview` | Preview built app locally |
 
@@ -236,6 +244,12 @@ interface Appointment {
   end: string;   // ISO datetime
   allDay: boolean;
   color: string;
+  recurrence: {
+    frequency: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+    interval: number;
+    until: string | null;
+  };
+  sourceId?: string; // populated for generated recurring occurrences
 }
 ```
 
@@ -291,12 +305,14 @@ This repository currently includes:
 
 - lint checks with ESLint
 - strict type checks via `tsc -b`
+- automated unit/component tests via Vitest + RTL
 - production build verification via Vite
+- CI workflow (`.github/workflows/ci.yml`) with lint/typecheck/test/build
 
 Run the full local gate:
 
 ```bash
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm run test && npm run build
 ```
 
 ---
@@ -305,19 +321,18 @@ npm run lint && npm run typecheck && npm run build
 
 - No backend/API integration (client-side persistence only)
 - No authentication/authorization
-- No automated unit/integration test suite yet
-- Bundle size can be optimized further with route or feature-level code splitting
+- Recurring event editing currently applies to the whole series (not single-occurrence exceptions)
+- No timezone conversion UI for cross-region scheduling
 
 ---
 
 ## 🗺️ Suggested next steps
 
-- Add filtering and search for appointments
-- Add recurring events support
-- Add drag-and-drop rescheduling
-- Introduce test coverage (Vitest + React Testing Library)
-- Add CI pipeline for lint/typecheck/build
-- Evaluate chunk splitting strategy for smaller production bundles
+- Add API integration and server-side persistence
+- Support single-occurrence override for recurring events
+- Add role-based access and authentication
+- Add optional notifications/reminders (email/push/in-app)
+- Add import/export support (ICS/CSV)
 
 ---
 
