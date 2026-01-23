@@ -1,12 +1,23 @@
-import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
-import { useTranslation } from 'react-i18next';
-import { useAppearance } from '../../../app/providers/AppearanceContext';
+import { CalendarOutlined, EyeOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Flex,
+  Row,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
+import { useTranslation } from "react-i18next";
+import { useAppearance } from "../../../app/providers/AppearanceContext";
 import dayjs, {
   appointmentOverlapsRange,
   expandRecurringAppointmentsInRange,
   sortByStartDate,
-} from '../../../lib/date';
+} from "../../../lib/date";
 import {
   compactMutedTextStyle,
   contentFullWidthStyle,
@@ -16,9 +27,12 @@ import {
   softEventButtonStyle,
   surfaceCardStyle,
   yearMonthCardStyle,
-} from '../../../theme/layout';
-import { getAppointmentDropPayload, setAppointmentDragData } from '../utils/dragAndDrop';
-import type { AgendaViewProps } from './ViewTypes';
+} from "../../../theme/layout";
+import {
+  getAppointmentDropPayload,
+  setAppointmentDragData,
+} from "../utils/dragAndDrop";
+import type { AgendaViewProps } from "./ViewTypes";
 
 const YearView = ({
   focusedDate,
@@ -30,10 +44,16 @@ const YearView = ({
 }: AgendaViewProps) => {
   const { t } = useTranslation();
   const { mode } = useAppearance();
-  const yearStart = focusedDate.startOf('year');
-  const yearEnd = yearStart.add(1, 'year');
-  const months = Array.from({ length: 12 }, (_, index) => yearStart.add(index, 'month'));
-  const yearAppointments = expandRecurringAppointmentsInRange(appointments, yearStart, yearEnd);
+  const yearStart = focusedDate.startOf("year");
+  const yearEnd = yearStart.add(1, "year");
+  const months = Array.from({ length: 12 }, (_, index) =>
+    yearStart.add(index, "month"),
+  );
+  const yearAppointments = expandRecurringAppointmentsInRange(
+    appointments,
+    yearStart,
+    yearEnd,
+  );
 
   return (
     <Card
@@ -41,16 +61,18 @@ const YearView = ({
       title={
         <Space>
           <CalendarOutlined />
-          <Typography.Text strong>{t('views.year.title')}</Typography.Text>
+          <Typography.Text strong>{t("views.year.title")}</Typography.Text>
         </Space>
       }
     >
       <Row gutter={[12, 12]}>
         {months.map((monthDate) => {
-          const monthStart = monthDate.startOf('month');
-          const monthEnd = monthStart.add(1, 'month');
+          const monthStart = monthDate.startOf("month");
+          const monthEnd = monthStart.add(1, "month");
           const monthAppointments = sortByStartDate(
-            yearAppointments.filter((appointment) => appointmentOverlapsRange(appointment, monthStart, monthEnd)),
+            yearAppointments.filter((appointment) =>
+              appointmentOverlapsRange(appointment, monthStart, monthEnd),
+            ),
           );
 
           return (
@@ -69,29 +91,45 @@ const YearView = ({
 
                   onDropAppointment(payload, monthStart);
                 }}
-                title={monthDate.format('MMMM')}
+                title={monthDate.format("MMMM")}
                 extra={
                   <Space size={4}>
-                    <Button type="text" size="small" onClick={() => onFocusDate(monthDate, 'month')}>
-                      {t('common.open')}
-                    </Button>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<PlusOutlined />}
-                      onClick={() => onCreateAt(monthDate.startOf('month').hour(9), monthDate.startOf('month').hour(10))}
-                    />
+                    <Tooltip title={t("common.open")}>
+                      <Button
+                        aria-label={t("common.open")}
+                        type="text"
+                        size="small"
+                        icon={<EyeOutlined />}
+                        onClick={() => onFocusDate(monthDate, "month")}
+                      />
+                    </Tooltip>
+                    <Tooltip title={t("common.newAppointment")}>
+                      <Button
+                        aria-label={t("common.newAppointment")}
+                        type="text"
+                        size="small"
+                        icon={<PlusOutlined />}
+                        onClick={() =>
+                          onCreateAt(
+                            monthDate.startOf("month").hour(9),
+                            monthDate.startOf("month").hour(10),
+                          )
+                        }
+                      />
+                    </Tooltip>
                   </Space>
                 }
               >
                 <Typography.Text type="secondary">
-                  {t('views.year.eventsCount', { count: monthAppointments.length })}
+                  {t("views.year.eventsCount", {
+                    count: monthAppointments.length,
+                  })}
                 </Typography.Text>
 
                 {monthAppointments.length === 0 ? (
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description={t('views.year.empty')}
+                    description={t("views.year.empty")}
                     style={emptyCompactSpacingStyle}
                   />
                 ) : (
@@ -102,18 +140,28 @@ const YearView = ({
                         type="text"
                         block
                         draggable
-                        onDragStart={(event) => setAppointmentDragData(event, appointment)}
+                        onDragStart={(event) =>
+                          setAppointmentDragData(event, appointment)
+                        }
                         onClick={() => onEdit(appointment)}
                         style={softEventButtonStyle(mode)}
                       >
                         <Flex gap={8} align="flex-start">
-                          <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
+                          <Tag
+                            color={appointment.color}
+                            bordered={false}
+                            style={eventDotTagStyle}
+                          />
                           <Flex vertical gap={0} style={contentFullWidthStyle}>
-                            <Typography.Text strong>{appointment.title}</Typography.Text>
+                            <Typography.Text strong>
+                              {appointment.title}
+                            </Typography.Text>
                             <Typography.Text type="secondary">
                               {appointment.allDay
-                                ? dayjs(appointment.start).format('D MMM')
-                                : dayjs(appointment.start).format('D MMM HH:mm')}
+                                ? dayjs(appointment.start).format("D MMM")
+                                : dayjs(appointment.start).format(
+                                    "D MMM HH:mm",
+                                  )}
                             </Typography.Text>
                           </Flex>
                         </Flex>
@@ -121,8 +169,13 @@ const YearView = ({
                     ))}
 
                     {monthAppointments.length > 3 ? (
-                      <Typography.Text type="secondary" style={compactMutedTextStyle}>
-                        {t('views.year.more', { count: monthAppointments.length - 3 })}
+                      <Typography.Text
+                        type="secondary"
+                        style={compactMutedTextStyle}
+                      >
+                        {t("views.year.more", {
+                          count: monthAppointments.length - 3,
+                        })}
                       </Typography.Text>
                     ) : null}
                   </Flex>

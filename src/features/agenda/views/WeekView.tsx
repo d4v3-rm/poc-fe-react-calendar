@@ -1,12 +1,23 @@
-import { CalendarOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Card, Col, Empty, Flex, Row, Space, Tag, Typography } from 'antd';
-import { useTranslation } from 'react-i18next';
-import { useAppearance } from '../../../app/providers/AppearanceContext';
+import { CalendarOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  Button,
+  Card,
+  Col,
+  Empty,
+  Flex,
+  Row,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
+import { useTranslation } from "react-i18next";
+import { useAppearance } from "../../../app/providers/AppearanceContext";
 import dayjs, {
   appointmentOverlapsRange,
   expandRecurringAppointmentsInRange,
   sortByStartDate,
-} from '../../../lib/date';
+} from "../../../lib/date";
 import {
   contentFullWidthStyle,
   dayLabelStyle,
@@ -17,17 +28,32 @@ import {
   softEventButtonStyle,
   surfaceCardStyle,
   weekDayCardStyle,
-} from '../../../theme/layout';
-import { getAppointmentDropPayload, setAppointmentDragData } from '../utils/dragAndDrop';
-import type { AgendaViewProps } from './ViewTypes';
+} from "../../../theme/layout";
+import {
+  getAppointmentDropPayload,
+  setAppointmentDragData,
+} from "../utils/dragAndDrop";
+import type { AgendaViewProps } from "./ViewTypes";
 
-const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit, onDropAppointment }: AgendaViewProps) => {
+const WeekView = ({
+  focusedDate,
+  appointments,
+  onCreateAt,
+  onEdit,
+  onDropAppointment,
+}: AgendaViewProps) => {
   const { t } = useTranslation();
   const { mode } = useAppearance();
-  const weekStart = focusedDate.startOf('isoWeek');
-  const weekEnd = weekStart.add(1, 'week');
-  const days = Array.from({ length: 7 }, (_, index) => weekStart.add(index, 'day'));
-  const weekAppointments = expandRecurringAppointmentsInRange(appointments, weekStart, weekEnd);
+  const weekStart = focusedDate.startOf("isoWeek");
+  const weekEnd = weekStart.add(1, "week");
+  const days = Array.from({ length: 7 }, (_, index) =>
+    weekStart.add(index, "day"),
+  );
+  const weekAppointments = expandRecurringAppointmentsInRange(
+    appointments,
+    weekStart,
+    weekEnd,
+  );
 
   return (
     <Card
@@ -35,21 +61,23 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit, onDropAppoint
       title={
         <Space>
           <CalendarOutlined />
-          <Typography.Text strong>{t('views.week.title')}</Typography.Text>
+          <Typography.Text strong>{t("views.week.title")}</Typography.Text>
         </Space>
       }
     >
       <Row gutter={[10, 10]}>
         {days.map((day) => {
-          const dayStart = day.startOf('day');
-          const dayEnd = dayStart.add(1, 'day');
+          const dayStart = day.startOf("day");
+          const dayEnd = dayStart.add(1, "day");
 
           const dayAppointments = sortByStartDate(
-            weekAppointments.filter((appointment) => appointmentOverlapsRange(appointment, dayStart, dayEnd)),
+            weekAppointments.filter((appointment) =>
+              appointmentOverlapsRange(appointment, dayStart, dayEnd),
+            ),
           );
 
           return (
-            <Col key={day.toISOString()} flex="1 0 220px">
+            <Col key={day.toISOString()} flex="1 1 0px">
               <Card
                 size="small"
                 style={weekDayCardStyle(mode)}
@@ -68,31 +96,39 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit, onDropAppoint
                 <Flex justify="space-between" align="flex-start" gap={8}>
                   <Flex vertical gap={0}>
                     <Typography.Text type="secondary" style={dayLabelStyle}>
-                      {day.format('ddd')}
+                      {day.format("ddd")}
                     </Typography.Text>
                     <Typography.Title level={5} style={noMarginHeadingStyle}>
-                      {day.format('D')}
+                      {day.format("D")}
                     </Typography.Title>
                   </Flex>
-                  <Button
-                    type="text"
-                    icon={<PlusOutlined />}
-                    onClick={() => onCreateAt(day.hour(9).minute(0), day.hour(10).minute(0))}
-                  />
+                  <Tooltip title={t("common.newAppointment")}>
+                    <Button
+                      aria-label={t("common.newAppointment")}
+                      type="text"
+                      icon={<PlusOutlined />}
+                      onClick={() =>
+                        onCreateAt(
+                          day.hour(9).minute(0),
+                          day.hour(10).minute(0),
+                        )
+                      }
+                    />
+                  </Tooltip>
                 </Flex>
 
                 {dayAppointments.length === 0 ? (
                   <Empty
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
-                    description={t('views.week.empty')}
+                    description={t("views.week.empty")}
                     style={emptyWideSpacingStyle}
                   />
                 ) : (
                   <Flex vertical gap={8} style={sectionTopSpacingStyle}>
                     {dayAppointments.map((appointment) => {
                       const timeLabel = appointment.allDay
-                        ? t('common.allDay')
-                        : `${dayjs(appointment.start).format('HH:mm')} - ${dayjs(appointment.end).format('HH:mm')}`;
+                        ? t("common.allDay")
+                        : `${dayjs(appointment.start).format("HH:mm")} - ${dayjs(appointment.end).format("HH:mm")}`;
 
                       return (
                         <Button
@@ -100,15 +136,29 @@ const WeekView = ({ focusedDate, appointments, onCreateAt, onEdit, onDropAppoint
                           type="text"
                           block
                           draggable
-                          onDragStart={(event) => setAppointmentDragData(event, appointment)}
+                          onDragStart={(event) =>
+                            setAppointmentDragData(event, appointment)
+                          }
                           onClick={() => onEdit(appointment)}
                           style={softEventButtonStyle(mode)}
                         >
                           <Flex gap={8} align="flex-start">
-                            <Tag color={appointment.color} bordered={false} style={eventDotTagStyle} />
-                            <Flex vertical gap={0} style={contentFullWidthStyle}>
-                              <Typography.Text strong>{appointment.title}</Typography.Text>
-                              <Typography.Text type="secondary">{timeLabel}</Typography.Text>
+                            <Tag
+                              color={appointment.color}
+                              bordered={false}
+                              style={eventDotTagStyle}
+                            />
+                            <Flex
+                              vertical
+                              gap={0}
+                              style={contentFullWidthStyle}
+                            >
+                              <Typography.Text strong>
+                                {appointment.title}
+                              </Typography.Text>
+                              <Typography.Text type="secondary">
+                                {timeLabel}
+                              </Typography.Text>
                             </Flex>
                           </Flex>
                         </Button>

@@ -1,25 +1,42 @@
 import {
+  AppstoreOutlined,
+  BarsOutlined,
+  BgColorsOutlined,
+  CalendarOutlined,
   ClearOutlined,
+  FundOutlined,
   LeftOutlined,
   PlusOutlined,
   RightOutlined,
   SearchOutlined,
-} from '@ant-design/icons';
-import { Badge, Button, Card, DatePicker, Flex, Input, Segmented, Select, Space, Typography } from 'antd';
-import type { Dayjs } from 'dayjs';
-import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useAppearance } from '../../../app/providers/AppearanceContext';
-import { formatViewTitle, type CalendarView } from '../../../lib/date';
-import { appointmentColorPresets } from '../../../theme/colors';
+} from "@ant-design/icons";
+import {
+  Badge,
+  Button,
+  Card,
+  DatePicker,
+  Flex,
+  Input,
+  Segmented,
+  Select,
+  Space,
+  Tooltip,
+  Typography,
+} from "antd";
+import type { Dayjs } from "dayjs";
+import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import { useAppearance } from "../../../app/providers/AppearanceContext";
+import { formatViewTitle, type CalendarView } from "../../../lib/date";
+import { appointmentColorPresets } from "../../../theme/colors";
 import {
   surfaceCardStyle,
   toolbarFilterSelectStyle,
   toolbarSearchInputStyle,
   toolbarTitleStyle,
-} from '../../../theme/layout';
-import AgendaPreferencesModal from './AgendaPreferencesModal';
-import type { AppointmentColorFilter } from '../utils/filters';
+} from "../../../theme/layout";
+import AgendaPreferencesModal from "./AgendaPreferencesModal";
+import type { AppointmentColorFilter } from "../utils/filters";
 
 interface AgendaToolbarProps {
   view: CalendarView;
@@ -57,18 +74,46 @@ const AgendaToolbar = ({
 
   const viewOptions = useMemo(
     () => [
-      { label: t('common.day'), value: 'day' },
-      { label: t('common.week'), value: 'week' },
-      { label: t('common.month'), value: 'month' },
-      { label: t('common.year'), value: 'year' },
+      {
+        label: (
+          <Tooltip title={t("common.day")}>
+            <CalendarOutlined />
+          </Tooltip>
+        ),
+        value: "day",
+      },
+      {
+        label: (
+          <Tooltip title={t("common.week")}>
+            <BarsOutlined />
+          </Tooltip>
+        ),
+        value: "week",
+      },
+      {
+        label: (
+          <Tooltip title={t("common.month")}>
+            <AppstoreOutlined />
+          </Tooltip>
+        ),
+        value: "month",
+      },
+      {
+        label: (
+          <Tooltip title={t("common.year")}>
+            <FundOutlined />
+          </Tooltip>
+        ),
+        value: "year",
+      },
     ],
     [t],
   );
   const colorOptions = useMemo(
     () => [
       {
-        value: 'all',
-        label: t('common.allColors'),
+        value: "all",
+        label: t("common.allColors"),
       },
       ...appointmentColorPresets.map((preset) => ({
         value: preset.value,
@@ -82,17 +127,40 @@ const AgendaToolbar = ({
     ],
     [t],
   );
-  const hasActiveFilters = searchQuery.trim().length > 0 || colorFilter !== 'all';
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 || colorFilter !== "all";
 
   return (
     <Card style={surfaceCardStyle(mode)}>
       <Flex wrap align="center" justify="space-between" gap={12}>
         <Space wrap size={10}>
           <AgendaPreferencesModal />
-          <Button icon={<LeftOutlined />} onClick={onPrevious} />
-          <Button icon={<RightOutlined />} onClick={onNext} />
-          <Button onClick={onToday}>{t('common.today')}</Button>
-          <DatePicker allowClear={false} value={focusedDate} onChange={(date) => date && onFocusDate(date)} />
+          <Tooltip title={t("common.previous")}>
+            <Button
+              aria-label={t("common.previous")}
+              icon={<LeftOutlined />}
+              onClick={onPrevious}
+            />
+          </Tooltip>
+          <Tooltip title={t("common.next")}>
+            <Button
+              aria-label={t("common.next")}
+              icon={<RightOutlined />}
+              onClick={onNext}
+            />
+          </Tooltip>
+          <Tooltip title={t("common.today")}>
+            <Button
+              aria-label={t("common.today")}
+              icon={<CalendarOutlined />}
+              onClick={onToday}
+            />
+          </Tooltip>
+          <DatePicker
+            allowClear={false}
+            value={focusedDate}
+            onChange={(date) => date && onFocusDate(date)}
+          />
         </Space>
 
         <Typography.Title level={4} style={toolbarTitleStyle(mode)}>
@@ -104,28 +172,42 @@ const AgendaToolbar = ({
             allowClear
             value={searchQuery}
             prefix={<SearchOutlined />}
-            placeholder={t('common.searchAppointments')}
+            placeholder={t("common.searchAppointments")}
             style={toolbarSearchInputStyle}
             onChange={(event) => onSearchQueryChange(event.target.value)}
           />
           <Select
+            aria-label={t("form.fields.color")}
             value={colorFilter}
+            suffixIcon={<BgColorsOutlined />}
             options={colorOptions}
             style={toolbarFilterSelectStyle}
-            onChange={(value) => onColorFilterChange(value as AppointmentColorFilter)}
+            onChange={(value) =>
+              onColorFilterChange(value as AppointmentColorFilter)
+            }
           />
-          <Button icon={<ClearOutlined />} disabled={!hasActiveFilters} onClick={onClearFilters}>
-            {t('common.clearFilters')}
-          </Button>
+          <Tooltip title={t("common.clearFilters")}>
+            <Button
+              aria-label={t("common.clearFilters")}
+              icon={<ClearOutlined />}
+              disabled={!hasActiveFilters}
+              onClick={onClearFilters}
+            />
+          </Tooltip>
           <Segmented
             value={view}
             options={viewOptions}
             onChange={(value) => onViewChange(value as CalendarView)}
           />
 
-          <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
-            {t('common.newAppointment')}
-          </Button>
+          <Tooltip title={t("common.newAppointment")}>
+            <Button
+              aria-label={t("common.newAppointment")}
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={onCreate}
+            />
+          </Tooltip>
         </Space>
       </Flex>
     </Card>
