@@ -1,19 +1,42 @@
-import { theme, type ThemeConfig } from 'antd';
-import { coreColors, getModeThemePalette, type ColorMode } from './colors';
+import { theme, type ThemeConfig } from "antd";
+import {
+  coreColors,
+  getModeThemePalette,
+  type ColorMode,
+  type VisualStyle,
+} from "./colors";
 
-export type { ColorMode } from './colors';
+export type { ColorMode, VisualStyle } from "./colors";
 
-export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
-  const isDark = mode === 'dark';
-  const palette = getModeThemePalette(mode);
+export const createAntdTheme = (
+  mode: ColorMode,
+  visualStyle: VisualStyle,
+): ThemeConfig => {
+  const isDark = mode === "dark";
+  const palette = getModeThemePalette(mode, visualStyle);
+  const isBladeRunner = visualStyle === "bladeRunner";
+  const colorPrimary = isBladeRunner ? coreColors.indigo : coreColors.primary;
+  const colorPrimaryHover = isBladeRunner ? "#7c8aff" : coreColors.primaryHover;
+  const colorPrimaryActive = isBladeRunner
+    ? "#4e5de8"
+    : coreColors.primaryActive;
+  const colorInfo = isBladeRunner ? coreColors.cyan : coreColors.cyan;
+  const colorLink = isBladeRunner ? coreColors.pink : coreColors.secondary;
+  const colorLinkHover = isBladeRunner ? "#ff84cc" : coreColors.secondaryHover;
+  const colorLinkActive = isBladeRunner
+    ? "#cf499f"
+    : coreColors.secondaryActive;
 
   return {
     algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
     token: {
-      colorPrimary: coreColors.primary,
-      colorPrimaryHover: coreColors.primaryHover,
-      colorPrimaryActive: coreColors.primaryActive,
-      colorInfo: coreColors.primary,
+      colorPrimary,
+      colorPrimaryHover,
+      colorPrimaryActive,
+      colorInfo,
+      colorLink,
+      colorLinkHover,
+      colorLinkActive,
       borderRadius: 10,
       borderRadiusLG: 16,
       borderRadiusSM: 8,
@@ -28,15 +51,15 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
       colorTextLabel: palette.textSecondary,
       colorTextLightSolid: palette.textOnSolid,
       colorBgBase: palette.shellBackground,
-      colorBgLayout: 'transparent',
-      colorBgContainer: palette.surfaceBackground,
+      colorBgLayout: "transparent",
+      colorBgContainer: palette.surfaceBackgroundElevated,
       colorBgElevated: palette.surfaceBackgroundElevated,
       colorBgSpotlight: palette.subtleBackground,
       colorBgMask: palette.overlayMask,
       colorFillAlter: palette.mutedBackground,
       colorFillContent: palette.subtleBackground,
       colorFillContentHover: palette.controlItemHover,
-      colorBorder: palette.surfaceBorder,
+      colorBorder: palette.accentBorder,
       colorBorderSecondary: palette.subtleBorder,
       colorSplit: palette.subtleBorder,
       controlItemBgHover: palette.controlItemHover,
@@ -45,13 +68,16 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
       controlOutline: palette.focusRing,
       boxShadow: palette.elevatedShadow,
       boxShadowSecondary: palette.surfaceShadow,
-      fontFamily: 'Segoe UI Variable, Segoe UI, Helvetica Neue, Arial, sans-serif',
+      motionEaseOutCirc: "cubic-bezier(0.08,0.82,0.17,1)",
+      motionEaseInOutCirc: "cubic-bezier(0.78,0.14,0.15,0.86)",
+      fontFamily:
+        "Segoe UI Variable, Segoe UI, Helvetica Neue, Arial, sans-serif",
     },
     components: {
       Layout: {
         headerBg: palette.surfaceBackgroundElevated,
-        bodyBg: 'transparent',
-        footerBg: 'transparent',
+        bodyBg: "transparent",
+        footerBg: "transparent",
         siderBg: palette.surfaceBackgroundElevated,
         triggerBg: palette.subtleBackground,
         triggerColor: palette.textPrimary,
@@ -60,7 +86,7 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
         lightTriggerColor: palette.textPrimary,
       },
       Card: {
-        headerBg: 'transparent',
+        headerBg: "transparent",
         actionsBg: palette.mutedBackground,
         extraColor: palette.textSecondary,
         borderRadiusLG: 16,
@@ -68,20 +94,22 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
       Button: {
         borderRadius: 10,
         primaryColor: palette.textOnSolid,
-        defaultBg: palette.subtleBackground,
+        defaultBg: palette.eventSurface,
         defaultColor: palette.textPrimary,
-        defaultBorderColor: palette.surfaceBorder,
-        defaultHoverBg: palette.mutedBackground,
+        defaultBorderColor: palette.accentBorder,
+        defaultHoverBg: palette.eventSurfaceHover,
         defaultHoverColor: palette.titleColor,
-        defaultHoverBorderColor: coreColors.primary,
+        defaultHoverBorderColor: colorPrimary,
         defaultActiveBg: palette.controlItemActive,
         defaultActiveColor: palette.titleColor,
-        defaultActiveBorderColor: coreColors.primaryActive,
+        defaultActiveBorderColor: colorPrimaryActive,
         textHoverBg: palette.controlItemHover,
-        linkHoverBg: 'transparent',
-        defaultShadow: 'none',
-        primaryShadow: 'none',
-        dangerShadow: 'none',
+        linkHoverBg: "transparent",
+        defaultShadow: "none",
+        primaryShadow: isBladeRunner
+          ? `0 0 14px ${palette.accentGlow}`
+          : "none",
+        dangerShadow: "none",
       },
       Segmented: {
         borderRadius: 10,
@@ -90,7 +118,7 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
         itemHoverColor: palette.textPrimary,
         itemHoverBg: palette.controlItemHover,
         itemActiveBg: palette.controlItemActive,
-        itemSelectedBg: palette.surfaceBackgroundElevated,
+        itemSelectedBg: palette.accentSoft,
         itemSelectedColor: palette.titleColor,
       },
       Modal: {
@@ -101,8 +129,8 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
       },
       Input: {
         addonBg: palette.mutedBackground,
-        hoverBorderColor: coreColors.primary,
-        activeBorderColor: coreColors.primary,
+        hoverBorderColor: colorPrimary,
+        activeBorderColor: colorPrimary,
         hoverBg: palette.surfaceBackgroundElevated,
         activeBg: palette.surfaceBackgroundElevated,
         activeShadow: `0 0 0 3px ${palette.focusRing}`,
@@ -115,21 +143,21 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
         optionActiveBg: palette.controlItemHover,
         optionSelectedBg: palette.controlItemActive,
         optionSelectedColor: palette.titleColor,
-        hoverBorderColor: coreColors.primary,
-        activeBorderColor: coreColors.primary,
+        hoverBorderColor: colorPrimary,
+        activeBorderColor: colorPrimary,
         activeOutlineColor: palette.focusRing,
         multipleItemBg: palette.mutedBackground,
         multipleItemBorderColor: palette.subtleBorder,
       },
       DatePicker: {
-        hoverBorderColor: coreColors.primary,
-        activeBorderColor: coreColors.primary,
+        hoverBorderColor: colorPrimary,
+        activeBorderColor: colorPrimary,
         activeShadow: `0 0 0 3px ${palette.focusRing}`,
         cellHoverBg: palette.controlItemHover,
         cellActiveWithRangeBg: palette.controlItemActive,
         cellHoverWithRangeBg: palette.controlItemActiveHover,
         cellBgDisabled: palette.mutedBackground,
-        cellRangeBorderColor: coreColors.primary,
+        cellRangeBorderColor: colorPrimary,
       },
       Collapse: {
         headerBg: palette.mutedBackground,
@@ -141,11 +169,11 @@ export const createAntdTheme = (mode: ColorMode): ThemeConfig => {
         labelRequiredMarkColor: coreColors.danger,
       },
       List: {
-        headerBg: 'transparent',
-        footerBg: 'transparent',
+        headerBg: "transparent",
+        footerBg: "transparent",
       },
       Tag: {
-        defaultBg: palette.controlItemHover,
+        defaultBg: palette.accentSoft,
         defaultColor: palette.textPrimary,
         solidTextColor: palette.textOnSolid,
       },
