@@ -1,8 +1,11 @@
 import {
+  BgColorsOutlined,
+  DashboardOutlined,
   GlobalOutlined,
   MoonOutlined,
   SettingOutlined,
   SunOutlined,
+  ThunderboltOutlined,
 } from "@ant-design/icons";
 import {
   Button,
@@ -18,7 +21,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppearance } from "../../../app/providers/AppearanceContext";
 import { normalizeLocale } from "../../../lib/date";
-import type { ColorMode } from "../../../theme/antdTheme";
+import type { ColorMode, VisualStyle } from "../../../theme/antdTheme";
 import {
   preferencesModalBodyStyle,
   preferencesSectionCardStyle,
@@ -26,7 +29,7 @@ import {
 
 const AgendaPreferencesModal = () => {
   const { t, i18n } = useTranslation();
-  const { mode, setMode } = useAppearance();
+  const { mode, setMode, visualStyle, setVisualStyle } = useAppearance();
   const [open, setOpen] = useState(false);
   const language = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
 
@@ -62,7 +65,10 @@ const AgendaPreferencesModal = () => {
             {t("preferences.subtitle")}
           </Typography.Text>
 
-          <Card size="small" style={preferencesSectionCardStyle(mode)}>
+          <Card
+            size="small"
+            style={preferencesSectionCardStyle(mode, visualStyle)}
+          >
             <Flex vertical gap={8}>
               <Space size={8}>
                 {mode === "dark" ? <MoonOutlined /> : <SunOutlined />}
@@ -87,7 +93,10 @@ const AgendaPreferencesModal = () => {
             </Flex>
           </Card>
 
-          <Card size="small" style={preferencesSectionCardStyle(mode)}>
+          <Card
+            size="small"
+            style={preferencesSectionCardStyle(mode, visualStyle)}
+          >
             <Flex vertical gap={8}>
               <Space size={8}>
                 <GlobalOutlined />
@@ -107,6 +116,54 @@ const AgendaPreferencesModal = () => {
                 ]}
                 onChange={(value) => {
                   void i18n.changeLanguage(value as string);
+                }}
+              />
+            </Flex>
+          </Card>
+
+          <Card
+            size="small"
+            style={preferencesSectionCardStyle(mode, visualStyle)}
+          >
+            <Flex vertical gap={8}>
+              <Space size={8}>
+                <BgColorsOutlined />
+                <Typography.Text strong>
+                  {t("preferences.visualStyleTitle")}
+                </Typography.Text>
+              </Space>
+              <Typography.Text type="secondary">
+                {t("preferences.visualStyleDescription")}
+              </Typography.Text>
+              <Segmented
+                block
+                value={visualStyle}
+                options={[
+                  {
+                    label: (
+                      <Space size={6}>
+                        <DashboardOutlined />
+                        <Typography.Text>
+                          {t("stylePreset.smart")}
+                        </Typography.Text>
+                      </Space>
+                    ),
+                    value: "smart",
+                  },
+                  {
+                    label: (
+                      <Space size={6}>
+                        <ThunderboltOutlined />
+                        <Typography.Text>
+                          {t("stylePreset.bladeRunner")}
+                        </Typography.Text>
+                      </Space>
+                    ),
+                    value: "bladeRunner",
+                  },
+                ]}
+                onChange={(value) => {
+                  setVisualStyle(value as VisualStyle);
                 }}
               />
             </Flex>

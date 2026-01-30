@@ -41,7 +41,7 @@ const DayView = ({
   onDropAppointment,
 }: AgendaViewProps) => {
   const { t } = useTranslation();
-  const { mode } = useAppearance();
+  const { mode, visualStyle } = useAppearance();
   const dayStart = focusedDate.startOf("day");
   const dayEnd = dayStart.add(1, "day");
 
@@ -58,7 +58,7 @@ const DayView = ({
 
   return (
     <Card
-      style={surfaceCardStyle(mode)}
+      style={surfaceCardStyle(mode, visualStyle)}
       onDragOver={(event) => {
         event.preventDefault();
       }}

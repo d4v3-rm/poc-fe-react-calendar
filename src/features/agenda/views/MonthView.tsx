@@ -40,7 +40,7 @@ const MonthView = ({
   onDropAppointment,
 }: AgendaViewProps) => {
   const { t } = useTranslation();
-  const { mode } = useAppearance();
+  const { mode, visualStyle } = useAppearance();
   const monthStart = focusedDate.startOf("month");
   const gridStart = monthStart.startOf("isoWeek");
   const gridDays = Array.from({ length: 42 }, (_, index) =>
@@ -58,7 +58,7 @@ const MonthView = ({
 
   return (
     <Card
-      style={surfaceCardStyle(mode)}
+      style={surfaceCardStyle(mode, visualStyle)}
       title={
         <Space>
           <Typography.Text strong>{t("views.month.title")}</Typography.Text>
@@ -91,7 +91,11 @@ const MonthView = ({
               <Col key={day.toISOString()} flex="1 0 14%">
                 <Card
                   size="small"
-                  style={monthGridDayCardStyle(mode, isOutsideMonth)}
+                  style={monthGridDayCardStyle(
+                    mode,
+                    visualStyle,
+                    isOutsideMonth,
+                  )}
                   onDragOver={(event) => {
                     event.preventDefault();
                   }}
@@ -144,7 +148,7 @@ const MonthView = ({
                             setAppointmentDragData(event, appointment)
                           }
                           onClick={() => onEdit(appointment)}
-                          style={softEventButtonStyle(mode, {
+                          style={softEventButtonStyle(mode, visualStyle, {
                             paddingBlock: 4,
                             paddingInline: 6,
                             borderRadius: 8,

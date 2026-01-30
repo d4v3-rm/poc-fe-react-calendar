@@ -77,10 +77,14 @@ export const resources = {
         },
         colors: {
           blueTeams: "Blu Teams",
+          teal: "Turchese",
           green: "Verde",
           amber: "Ambra",
           red: "Rosso",
           violet: "Viola",
+          cyan: "Ciano",
+          pink: "Rosa",
+          indigo: "Indaco",
         },
         recurrence: {
           none: "Nessuna",
@@ -132,6 +136,10 @@ export const resources = {
         light: "Chiaro",
         dark: "Scuro",
       },
+      stylePreset: {
+        smart: "Smart",
+        bladeRunner: "Blade Runner",
+      },
       preferences: {
         title: "Preferenze agenda",
         subtitle: "Personalizza rapidamente lingua e aspetto dell'interfaccia.",
@@ -139,6 +147,9 @@ export const resources = {
         themeDescription: "Scegli tra modalita chiara e scura.",
         languageTitle: "Lingua applicazione",
         languageDescription: "Imposta la lingua principale dell'interfaccia.",
+        visualStyleTitle: "Stile grafico",
+        visualStyleDescription:
+          "Seleziona il mood visivo, con variante Blade Runner animata.",
       },
     },
   },
@@ -220,10 +231,14 @@ export const resources = {
         },
         colors: {
           blueTeams: "Teams Blue",
+          teal: "Teal",
           green: "Green",
           amber: "Amber",
           red: "Red",
           violet: "Violet",
+          cyan: "Cyan",
+          pink: "Pink",
+          indigo: "Indigo",
         },
         recurrence: {
           none: "None",
@@ -275,6 +290,10 @@ export const resources = {
         light: "Light",
         dark: "Dark",
       },
+      stylePreset: {
+        smart: "Smart",
+        bladeRunner: "Blade Runner",
+      },
       preferences: {
         title: "Agenda preferences",
         subtitle: "Quickly tailor language and overall appearance.",
@@ -282,6 +301,9 @@ export const resources = {
         themeDescription: "Choose between light and dark mode.",
         languageTitle: "Application language",
         languageDescription: "Set the primary interface language.",
+        visualStyleTitle: "Graphic style",
+        visualStyleDescription:
+          "Select the visual mood, including an animated Blade Runner variant.",
       },
     },
   },

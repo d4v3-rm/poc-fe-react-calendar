@@ -30,8 +30,8 @@ import { useAppearance } from "../../../app/providers/AppearanceContext";
 import { formatViewTitle, type CalendarView } from "../../../lib/date";
 import { appointmentColorPresets } from "../../../theme/colors";
 import {
-  surfaceCardStyle,
   toolbarFilterSelectStyle,
+  toolbarCardStyle,
   toolbarSearchInputStyle,
   toolbarTitleStyle,
 } from "../../../theme/layout";
@@ -70,7 +70,7 @@ const AgendaToolbar = ({
   onCreate,
 }: AgendaToolbarProps) => {
   const { t } = useTranslation();
-  const { mode } = useAppearance();
+  const { mode, visualStyle } = useAppearance();
 
   const viewOptions = useMemo(
     () => [
@@ -131,7 +131,7 @@ const AgendaToolbar = ({
     searchQuery.trim().length > 0 || colorFilter !== "all";
 
   return (
-    <Card style={surfaceCardStyle(mode)}>
+    <Card style={toolbarCardStyle(mode, visualStyle)}>
       <Flex wrap align="center" justify="space-between" gap={12}>
         <Space wrap size={10}>
           <AgendaPreferencesModal />
@@ -163,7 +163,10 @@ const AgendaToolbar = ({
           />
         </Space>
 
-        <Typography.Title level={4} style={toolbarTitleStyle(mode)}>
+        <Typography.Title
+          level={4}
+          style={toolbarTitleStyle(mode, visualStyle)}
+        >
           {formatViewTitle(view, focusedDate)}
         </Typography.Title>
 

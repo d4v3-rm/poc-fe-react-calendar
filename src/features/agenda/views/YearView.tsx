@@ -43,7 +43,7 @@ const YearView = ({
   onDropAppointment,
 }: AgendaViewProps) => {
   const { t } = useTranslation();
-  const { mode } = useAppearance();
+  const { mode, visualStyle } = useAppearance();
   const yearStart = focusedDate.startOf("year");
   const yearEnd = yearStart.add(1, "year");
   const months = Array.from({ length: 12 }, (_, index) =>
@@ -57,7 +57,7 @@ const YearView = ({
 
   return (
     <Card
-      style={surfaceCardStyle(mode)}
+      style={surfaceCardStyle(mode, visualStyle)}
       title={
         <Space>
           <CalendarOutlined />
@@ -79,7 +79,7 @@ const YearView = ({
             <Col xs={24} sm={12} xl={8} key={monthDate.toISOString()}>
               <Card
                 size="small"
-                style={yearMonthCardStyle(mode)}
+                style={yearMonthCardStyle(mode, visualStyle)}
                 onDragOver={(event) => {
                   event.preventDefault();
                 }}
@@ -144,7 +144,7 @@ const YearView = ({
                           setAppointmentDragData(event, appointment)
                         }
                         onClick={() => onEdit(appointment)}
-                        style={softEventButtonStyle(mode)}
+                        style={softEventButtonStyle(mode, visualStyle)}
                       >
                         <Flex gap={8} align="flex-start">
                           <Tag

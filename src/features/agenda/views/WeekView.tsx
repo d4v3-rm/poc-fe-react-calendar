@@ -43,7 +43,7 @@ const WeekView = ({
   onDropAppointment,
 }: AgendaViewProps) => {
   const { t } = useTranslation();
-  const { mode } = useAppearance();
+  const { mode, visualStyle } = useAppearance();
   const weekStart = focusedDate.startOf("isoWeek");
   const weekEnd = weekStart.add(1, "week");
   const days = Array.from({ length: 7 }, (_, index) =>
@@ -57,7 +57,7 @@ const WeekView = ({
 
   return (
     <Card
-      style={surfaceCardStyle(mode)}
+      style={surfaceCardStyle(mode, visualStyle)}
       title={
         <Space>
           <CalendarOutlined />
@@ -80,7 +80,7 @@ const WeekView = ({
             <Col key={day.toISOString()} flex="1 1 0px">
               <Card
                 size="small"
-                style={weekDayCardStyle(mode)}
+                style={weekDayCardStyle(mode, visualStyle)}
                 onDragOver={(event) => {
                   event.preventDefault();
                 }}
@@ -140,7 +140,7 @@ const WeekView = ({
                             setAppointmentDragData(event, appointment)
                           }
                           onClick={() => onEdit(appointment)}
-                          style={softEventButtonStyle(mode)}
+                          style={softEventButtonStyle(mode, visualStyle)}
                         >
                           <Flex gap={8} align="flex-start">
                             <Tag
