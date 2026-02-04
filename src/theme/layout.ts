@@ -18,14 +18,10 @@ export const appShellStyle = (
   visualStyle: VisualStyle = defaultVisualStyle,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
     minHeight: "100vh",
-    background: `radial-gradient(circle at 0% 0%, ${palette.shellGradientA}, transparent 36%), radial-gradient(circle at 100% 100%, ${palette.shellGradientB}, transparent 40%), radial-gradient(circle at 82% 8%, ${palette.shellGradientC}, transparent 28%), ${palette.shellBackground}`,
-    animation: isBladeRunner
-      ? "agendaGradientShift 16s ease-in-out infinite alternate"
-      : undefined,
+    background: `radial-gradient(1100px 540px at 0% 0%, var(--agenda-shell-gradient-a, ${palette.shellGradientA}) 0%, transparent 68%), radial-gradient(900px 460px at 100% 100%, var(--agenda-shell-gradient-b, ${palette.shellGradientB}) 0%, transparent 72%), var(--agenda-shell-background, ${palette.shellBackground})`,
   };
 };
 
@@ -41,17 +37,15 @@ export const surfaceCardStyle = (
   visualStyle: VisualStyle = defaultVisualStyle,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
-    borderRadius: 16,
-    border: `1px solid ${palette.accentBorder}`,
-    background: `linear-gradient(145deg, ${palette.surfaceTintA} 0%, ${palette.surfaceTintB} 32%, ${palette.surfaceBackground} 100%)`,
+    borderRadius: "var(--agenda-radius-lg, 16px)",
+    border: `1px solid var(--agenda-surface-border, ${palette.surfaceBorder})`,
+    background: `var(--agenda-surface-background, ${palette.surfaceBackground})`,
     boxShadow: palette.surfaceShadow,
-    transition: "transform 240ms ease, box-shadow 240ms ease",
-    animation: isBladeRunner
-      ? "agendaCardEnter 420ms ease-out, agendaNeonPulse 5.6s ease-in-out infinite"
-      : "agendaCardEnter 320ms ease-out",
+    transition:
+      "transform var(--agenda-transition-base, 240ms) ease, box-shadow var(--agenda-transition-base, 240ms) ease",
+    animation: "agendaCardEnter 280ms ease-out",
   };
 };
 
@@ -60,14 +54,10 @@ export const toolbarCardStyle = (
   visualStyle: VisualStyle = defaultVisualStyle,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
     ...surfaceCardStyle(mode, visualStyle),
-    background: `linear-gradient(140deg, ${palette.surfaceTintA} 0%, ${palette.accentSoft} 45%, ${palette.surfaceBackground} 100%)`,
-    animation: isBladeRunner
-      ? "agendaCardEnter 420ms ease-out, agendaNeonPulse 4.2s ease-in-out infinite"
-      : "agendaCardEnter 320ms ease-out",
+    background: `var(--agenda-surface-background-elevated, ${palette.surfaceBackgroundElevated})`,
   };
 };
 
@@ -92,20 +82,20 @@ export const softEventButtonStyle = (
   options?: SoftEventButtonOptions,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
     height: "auto",
     textAlign: "left",
     justifyContent: "flex-start",
-    border: `1px solid ${palette.accentBorder}`,
-    borderRadius: options?.borderRadius ?? 10,
-    background: palette.eventSurface,
+    border: `1px solid var(--agenda-surface-border, ${palette.surfaceBorder})`,
+    borderRadius:
+      options?.borderRadius ?? "var(--agenda-radius-md, 10px)",
+    background: `var(--agenda-event-surface, ${palette.eventSurface})`,
     paddingBlock: options?.paddingBlock ?? 8,
     paddingInline: options?.paddingInline ?? 10,
     transition:
-      "transform 180ms ease, box-shadow 180ms ease, filter 180ms ease",
-    boxShadow: isBladeRunner ? `0 0 0 1px ${palette.accentGlow}` : "none",
+      "transform var(--agenda-transition-fast, 180ms) ease, box-shadow var(--agenda-transition-fast, 180ms) ease, filter var(--agenda-transition-fast, 180ms) ease",
+    boxShadow: "none",
   };
 };
 
@@ -118,12 +108,8 @@ export const toolbarTitleStyle = (
 
   return {
     margin: 0,
-    color: palette.titleColor,
-    letterSpacing: isBladeRunner ? 0.6 : 0,
-    textShadow: isBladeRunner ? `0 0 10px ${palette.accentGlow}` : "none",
-    animation: isBladeRunner
-      ? "agendaTitleFlicker 6.8s linear infinite"
-      : undefined,
+    color: `var(--agenda-title-color, ${palette.titleColor})`,
+    letterSpacing: isBladeRunner ? 0.2 : 0,
   };
 };
 
@@ -181,16 +167,12 @@ export const weekDayCardStyle = (
   visualStyle: VisualStyle = defaultVisualStyle,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
     minHeight: 260,
-    borderColor: palette.accentBorder,
+    borderColor: `var(--agenda-surface-border, ${palette.surfaceBorder})`,
     boxShadow: "none",
-    background: `linear-gradient(160deg, ${palette.eventSurface} 0%, ${palette.subtleBackground} 100%)`,
-    animation: isBladeRunner
-      ? "agendaNeonPulse 7.2s ease-in-out infinite"
-      : undefined,
+    background: `var(--agenda-event-surface, ${palette.eventSurface})`,
   };
 };
 
@@ -200,19 +182,14 @@ export const monthGridDayCardStyle = (
   isOutsideMonth: boolean,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
     minHeight: 130,
-    borderColor: palette.accentBorder,
+    borderColor: `var(--agenda-surface-border, ${palette.surfaceBorder})`,
     boxShadow: "none",
     background: isOutsideMonth
-      ? palette.mutedBackground
-      : `linear-gradient(160deg, ${palette.eventSurface} 0%, ${palette.subtleBackground} 100%)`,
-    animation:
-      isBladeRunner && !isOutsideMonth
-        ? "agendaNeonPulse 8s ease-in-out infinite"
-        : undefined,
+      ? `var(--agenda-muted-background, ${palette.mutedBackground})`
+      : `var(--agenda-event-surface, ${palette.eventSurface})`,
   };
 };
 
@@ -221,15 +198,11 @@ export const yearMonthCardStyle = (
   visualStyle: VisualStyle = defaultVisualStyle,
 ): CSSProperties => {
   const palette = getLayoutPalette(mode, visualStyle);
-  const isBladeRunner = visualStyle === "bladeRunner";
 
   return {
-    borderColor: palette.accentBorder,
-    borderRadius: 12,
-    background: `linear-gradient(160deg, ${palette.eventSurface} 0%, ${palette.subtleBackground} 100%)`,
-    animation: isBladeRunner
-      ? "agendaNeonPulse 6.4s ease-in-out infinite"
-      : undefined,
+    borderColor: `var(--agenda-surface-border, ${palette.surfaceBorder})`,
+    borderRadius: "var(--agenda-radius-md, 10px)",
+    background: `var(--agenda-event-surface, ${palette.eventSurface})`,
   };
 };
 
@@ -244,9 +217,9 @@ export const preferencesSectionCardStyle = (
   const palette = getLayoutPalette(mode, visualStyle);
 
   return {
-    borderRadius: 12,
-    border: `1px solid ${palette.accentBorder}`,
-    background: `linear-gradient(160deg, ${palette.eventSurface} 0%, ${palette.mutedBackground} 100%)`,
+    borderRadius: "var(--agenda-radius-md, 10px)",
+    border: `1px solid var(--agenda-surface-border, ${palette.surfaceBorder})`,
+    background: `var(--agenda-event-surface, ${palette.eventSurface})`,
     boxShadow: "none",
   };
 };

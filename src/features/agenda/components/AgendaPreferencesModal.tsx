@@ -14,6 +14,7 @@ import {
   Modal,
   Segmented,
   Space,
+  Switch,
   Tooltip,
   Typography,
 } from "antd";
@@ -79,6 +80,18 @@ const AgendaPreferencesModal = () => {
               <Typography.Text type="secondary">
                 {t("preferences.themeDescription")}
               </Typography.Text>
+              <Space size={10}>
+                <SunOutlined />
+                <Switch
+                  checked={mode === "dark"}
+                  checkedChildren={<MoonOutlined />}
+                  unCheckedChildren={<SunOutlined />}
+                  onChange={(checked) => {
+                    setMode(checked ? "dark" : "light");
+                  }}
+                />
+                <MoonOutlined />
+              </Space>
               <Segmented
                 block
                 value={mode}

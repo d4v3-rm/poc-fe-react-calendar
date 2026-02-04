@@ -1,6 +1,7 @@
 import { theme, type ThemeConfig } from "antd";
 import {
   coreColors,
+  globalDesignTokens,
   getModeThemePalette,
   type ColorMode,
   type VisualStyle,
@@ -26,6 +27,10 @@ export const createAntdTheme = (
   const colorLinkActive = isBladeRunner
     ? "#cf499f"
     : coreColors.secondaryActive;
+  const radiusSm = Number.parseInt(globalDesignTokens.radiusSm, 10);
+  const radiusMd = Number.parseInt(globalDesignTokens.radiusMd, 10);
+  const radiusLg = Number.parseInt(globalDesignTokens.radiusLg, 10);
+  const transitionBase = globalDesignTokens.transitionBase;
 
   return {
     algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
@@ -37,9 +42,9 @@ export const createAntdTheme = (
       colorLink,
       colorLinkHover,
       colorLinkActive,
-      borderRadius: 10,
-      borderRadiusLG: 16,
-      borderRadiusSM: 8,
+      borderRadius: radiusMd,
+      borderRadiusLG: radiusLg,
+      borderRadiusSM: radiusSm,
       colorSuccess: coreColors.success,
       colorWarning: coreColors.warning,
       colorError: coreColors.danger,
@@ -68,6 +73,7 @@ export const createAntdTheme = (
       controlOutline: palette.focusRing,
       boxShadow: palette.elevatedShadow,
       boxShadowSecondary: palette.surfaceShadow,
+      motionDurationMid: transitionBase,
       motionEaseOutCirc: "cubic-bezier(0.08,0.82,0.17,1)",
       motionEaseInOutCirc: "cubic-bezier(0.78,0.14,0.15,0.86)",
       fontFamily:
@@ -89,10 +95,10 @@ export const createAntdTheme = (
         headerBg: "transparent",
         actionsBg: palette.mutedBackground,
         extraColor: palette.textSecondary,
-        borderRadiusLG: 16,
+        borderRadiusLG: radiusLg,
       },
       Button: {
-        borderRadius: 10,
+        borderRadius: radiusMd,
         primaryColor: palette.textOnSolid,
         defaultBg: palette.eventSurface,
         defaultColor: palette.textPrimary,

@@ -11,6 +11,13 @@ import {
   type ColorMode,
   type VisualStyle,
 } from "../../theme/antdTheme";
+import {
+  defaultColorMode,
+  defaultVisualStyle,
+  isColorMode,
+  isVisualStyle,
+} from "../../theme/colors";
+import { applyThemeRuntimeTokens } from "../../theme/bootstrap";
 import { AppearanceContext } from "./AppearanceContext";
 
 const antdLocaleMap = {
@@ -23,11 +30,11 @@ const VISUAL_STYLE_STORAGE_KEY = "poc_fe_react_calendar_visual_style";
 
 const detectColorMode = (): ColorMode => {
   if (typeof window === "undefined") {
-    return "light";
+    return defaultColorMode;
   }
 
   const stored = window.localStorage.getItem(COLOR_MODE_STORAGE_KEY);
-  if (stored === "light" || stored === "dark") {
+  if (isColorMode(stored)) {
     return stored;
   }
 
@@ -38,20 +45,20 @@ const detectColorMode = (): ColorMode => {
     return "dark";
   }
 
-  return "light";
+  return defaultColorMode;
 };
 
 const detectVisualStyle = (): VisualStyle => {
   if (typeof window === "undefined") {
-    return "smart";
+    return defaultVisualStyle;
   }
 
   const stored = window.localStorage.getItem(VISUAL_STYLE_STORAGE_KEY);
-  if (stored === "smart" || stored === "bladeRunner") {
+  if (isVisualStyle(stored)) {
     return stored;
   }
 
-  return "smart";
+  return defaultVisualStyle;
 };
 
 const LocalizedConfigProvider = ({ children }: PropsWithChildren) => {
@@ -72,6 +79,10 @@ const LocalizedConfigProvider = ({ children }: PropsWithChildren) => {
   useEffect(() => {
     window.localStorage.setItem(VISUAL_STYLE_STORAGE_KEY, visualStyle);
   }, [visualStyle]);
+
+  useEffect(() => {
+    applyThemeRuntimeTokens(mode, visualStyle);
+  }, [mode, visualStyle]);
 
   const appearanceValue = useMemo(
     () => ({ mode, setMode, visualStyle, setVisualStyle }),

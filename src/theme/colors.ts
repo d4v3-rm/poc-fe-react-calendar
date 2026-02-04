@@ -1,6 +1,25 @@
-export type ColorMode = "light" | "dark";
-export type VisualStyle = "smart" | "bladeRunner";
+export const colorModes = ["light", "dark"] as const;
+export type ColorMode = (typeof colorModes)[number];
+
+export const visualStyles = ["smart", "bladeRunner"] as const;
+export type VisualStyle = (typeof visualStyles)[number];
+
+export const defaultColorMode: ColorMode = "light";
 export const defaultVisualStyle: VisualStyle = "smart";
+
+export const isColorMode = (value: unknown): value is ColorMode => {
+  return (
+    typeof value === "string" &&
+    (colorModes as readonly string[]).includes(value)
+  );
+};
+
+export const isVisualStyle = (value: unknown): value is VisualStyle => {
+  return (
+    typeof value === "string" &&
+    (visualStyles as readonly string[]).includes(value)
+  );
+};
 
 export const coreColors = {
   primary: "#2f86ff",
@@ -49,6 +68,16 @@ export const appointmentColorPresets: Array<{
 
 export const defaultAppointmentColor = appointmentColorPalette.blueTeams;
 
+export const globalDesignTokens = {
+  radiusSm: "8px",
+  radiusMd: "10px",
+  radiusLg: "16px",
+  transitionFast: "180ms",
+  transitionBase: "240ms",
+  transitionSlow: "320ms",
+  zIndexFloating: "1200",
+} as const;
+
 export interface ModeThemePalette {
   textPrimary: string;
   textSecondary: string;
@@ -57,12 +86,9 @@ export interface ModeThemePalette {
   shellBackground: string;
   shellGradientA: string;
   shellGradientB: string;
-  shellGradientC: string;
   surfaceBackgroundElevated: string;
   surfaceBorder: string;
   surfaceBackground: string;
-  surfaceTintA: string;
-  surfaceTintB: string;
   surfaceShadow: string;
   elevatedShadow: string;
   accentBorder: string;
@@ -90,14 +116,11 @@ const smartPalettes: Record<ColorMode, ModeThemePalette> = {
     textTertiary: "#7b8faa",
     textOnSolid: "#f6f9ff",
     shellBackground: "#0a1527",
-    shellGradientA: "rgba(81,132,255,0.26)",
-    shellGradientB: "rgba(24,201,172,0.18)",
-    shellGradientC: "rgba(188,92,247,0.16)",
+    shellGradientA: "rgba(81,132,255,0.14)",
+    shellGradientB: "rgba(24,201,172,0.08)",
     surfaceBackgroundElevated: "#152946",
     surfaceBorder: "#32527a",
     surfaceBackground: "rgba(14,28,46,0.9)",
-    surfaceTintA: "rgba(90,132,255,0.16)",
-    surfaceTintB: "rgba(31,198,170,0.08)",
     surfaceShadow: "0 20px 46px rgba(0,0,0,0.44)",
     elevatedShadow: "0 12px 30px rgba(0,0,0,0.45)",
     accentBorder: "#4d79b8",
@@ -123,14 +146,11 @@ const smartPalettes: Record<ColorMode, ModeThemePalette> = {
     textTertiary: "#758db0",
     textOnSolid: "#ffffff",
     shellBackground: "#eef5ff",
-    shellGradientA: "rgba(64,134,255,0.24)",
-    shellGradientB: "rgba(25,190,164,0.2)",
-    shellGradientC: "rgba(238,91,183,0.16)",
+    shellGradientA: "rgba(64,134,255,0.1)",
+    shellGradientB: "rgba(25,190,164,0.06)",
     surfaceBackgroundElevated: "#ffffff",
     surfaceBorder: "#ccdaf0",
     surfaceBackground: "rgba(255,255,255,0.94)",
-    surfaceTintA: "rgba(76,137,255,0.16)",
-    surfaceTintB: "rgba(31,190,165,0.1)",
     surfaceShadow: "0 15px 36px rgba(20,41,72,0.13)",
     elevatedShadow: "0 10px 26px rgba(20,41,72,0.16)",
     accentBorder: "#93b9f6",
@@ -159,14 +179,11 @@ const bladeRunnerPalettes: Record<ColorMode, ModeThemePalette> = {
     textTertiary: "#7399bf",
     textOnSolid: "#f8fdff",
     shellBackground: "#090611",
-    shellGradientA: "rgba(53,125,255,0.32)",
-    shellGradientB: "rgba(255,88,196,0.18)",
-    shellGradientC: "rgba(35,223,255,0.2)",
+    shellGradientA: "rgba(53,125,255,0.16)",
+    shellGradientB: "rgba(255,88,196,0.08)",
     surfaceBackgroundElevated: "#15112a",
     surfaceBorder: "#3b2a6e",
     surfaceBackground: "rgba(18,13,38,0.92)",
-    surfaceTintA: "rgba(58,133,255,0.24)",
-    surfaceTintB: "rgba(255,72,168,0.1)",
     surfaceShadow: "0 18px 48px rgba(0,0,0,0.56)",
     elevatedShadow: "0 12px 34px rgba(0,0,0,0.52)",
     accentBorder: "#4a89ff",
@@ -192,14 +209,11 @@ const bladeRunnerPalettes: Record<ColorMode, ModeThemePalette> = {
     textTertiary: "#7f86b6",
     textOnSolid: "#ffffff",
     shellBackground: "#f4f1ff",
-    shellGradientA: "rgba(79,124,255,0.24)",
-    shellGradientB: "rgba(255,82,173,0.2)",
-    shellGradientC: "rgba(39,203,255,0.2)",
+    shellGradientA: "rgba(79,124,255,0.1)",
+    shellGradientB: "rgba(255,82,173,0.07)",
     surfaceBackgroundElevated: "#ffffff",
     surfaceBorder: "#cfc8ef",
     surfaceBackground: "rgba(255,255,255,0.94)",
-    surfaceTintA: "rgba(96,124,255,0.2)",
-    surfaceTintB: "rgba(255,112,192,0.1)",
     surfaceShadow: "0 16px 38px rgba(39,30,92,0.16)",
     elevatedShadow: "0 10px 28px rgba(39,30,92,0.18)",
     accentBorder: "#6f86ff",
@@ -229,9 +243,62 @@ const stylePalettes: Record<
   bladeRunner: bladeRunnerPalettes,
 };
 
+const kebabCase = (value: string): string => {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/[\s_]+/g, "-")
+    .toLowerCase();
+};
+
 export const getModeThemePalette = (
   mode: ColorMode,
   visualStyle: VisualStyle = defaultVisualStyle,
 ): ModeThemePalette => {
-  return stylePalettes[visualStyle][mode];
+  const resolvedStyle = isVisualStyle(visualStyle)
+    ? visualStyle
+    : defaultVisualStyle;
+  const resolvedMode = isColorMode(mode) ? mode : defaultColorMode;
+
+  return stylePalettes[resolvedStyle][resolvedMode];
+};
+
+export type ThemeCssVariableName = `--agenda-${string}`;
+export type ThemeCssVariables = Record<ThemeCssVariableName, string>;
+
+export const requiredThemeCssVariables = [
+  "--agenda-text-primary",
+  "--agenda-shell-background",
+  "--agenda-shell-gradient-a",
+  "--agenda-shell-gradient-b",
+  "--agenda-surface-background",
+  "--agenda-surface-background-elevated",
+  "--agenda-surface-border",
+  "--agenda-event-surface",
+  "--agenda-muted-background",
+  "--agenda-title-color",
+  "--agenda-transition-base",
+  "--agenda-radius-md",
+  "--agenda-radius-lg",
+] as const satisfies readonly ThemeCssVariableName[];
+
+export const getThemeCssVariables = (
+  mode: ColorMode,
+  visualStyle: VisualStyle = defaultVisualStyle,
+): ThemeCssVariables => {
+  const palette = getModeThemePalette(mode, visualStyle);
+  const variables: Record<string, string> = {};
+
+  for (const [key, value] of Object.entries(coreColors)) {
+    variables[`--agenda-core-${kebabCase(key)}`] = value;
+  }
+
+  for (const [key, value] of Object.entries(globalDesignTokens)) {
+    variables[`--agenda-${kebabCase(key)}`] = value;
+  }
+
+  for (const [key, value] of Object.entries(palette)) {
+    variables[`--agenda-${kebabCase(key)}`] = value;
+  }
+
+  return variables as ThemeCssVariables;
 };
