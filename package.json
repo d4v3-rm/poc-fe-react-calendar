@@ -25,7 +25,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "content:check": "npm run typecheck && npm run test"
   },
   "dependencies": {
     "@ant-design/icons": "^6.1.0",
