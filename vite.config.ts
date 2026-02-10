@@ -1,6 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+const repositoryName = 'poc-fe-react-calendar';
+const githubPagesBase = `/${repositoryName}/`;
+
 const getManualChunk = (id: string): string | undefined => {
   if (!id.includes('node_modules')) {
     return undefined;
@@ -51,6 +54,7 @@ const getManualChunk = (id: string): string | undefined => {
 };
 
 export default defineConfig({
+  base: githubPagesBase,
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 900,

@@ -17,6 +17,11 @@
 
 ---
 
+## Live Demo
+
+- GitHub Pages: https://d4v3-rm.github.io/poc-fe-react-calendar/
+
+
 ## ✨ Why this project exists
 
 `poc-fe-react-calendar` is a production-oriented frontend POC for managing appointments in multiple time scopes:
@@ -101,30 +106,12 @@ flowchart LR
 ### Core layers
 
 | Layer | Responsibility |
-|---|---|
-| `features/agenda` | Screens, toolbar, modal interaction, view switching |
-| `features/calendar` | Current view and focused date navigation state |
-| `features/appointments` | Appointment domain state + persistence seed/load |
-| `theme` | Color system, Ant Design tokens, layout style helpers |
-| `i18n` | Translation resources and language detection/persistence |
-| `lib/date.ts` | Dayjs setup + date/range utility functions |
-
----
+|---
 
 ## 🧱 Tech stack
 
 | Area | Technologies |
-|---|---|
-| Build Tool | `Vite` |
-| Frontend | `React 19`, `TypeScript` |
-| UI | `Ant Design`, `@ant-design/icons` |
-| State | `Redux Toolkit`, `react-redux` |
-| Forms & Validation | `react-hook-form`, `zod`, `@hookform/resolvers` |
-| Date Handling | `dayjs` |
-| Localization | `i18next`, `react-i18next` |
-| Code Quality | `eslint`, `tsc` |
-
----
+|---
 
 ## 🚀 Getting started
 
@@ -158,47 +145,14 @@ npm run build
 ## 🛠️ Scripts
 
 | Script | Description |
-|---|---|
-| `npm run dev` | Start development server |
-| `npm run lint` | Run ESLint checks |
-| `npm run typecheck` | Run TypeScript project checks |
-| `npm run test` | Run automated tests with Vitest |
-| `npm run test:watch` | Run tests in watch mode |
-| `npm run build` | Type-check + production build |
-| `npm run preview` | Preview built app locally |
-
----
+|---
 
 ## 🎨 Theming and design tokens
 
 The project uses a centralized theme strategy so visual behavior is not scattered across feature files.
 
 | File | Role |
-|---|---|
-| `src/theme/colors.ts` | Semantic palette for light/dark mode + appointment color presets |
-| `src/theme/antdTheme.ts` | Global and component-level Ant Design token mapping |
-| `src/theme/layout.ts` | Shared style helpers for cards, lists, view blocks, and modal sections |
-
-### Ant Design token coverage
-
-`createAntdTheme` defines tokens for key components used by the app, including:
-
-- `Layout`
-- `Card`
-- `Button`
-- `Segmented`
-- `Modal`
-- `Input`
-- `Select`
-- `DatePicker`
-- `Collapse`
-- `Form`
-- `List`
-- `Tag`
-- `Switch`
-- `Typography`
-
----
+|---
 
 ## 🌍 Localization
 
@@ -225,12 +179,7 @@ Behavior:
 The app stores user data and preferences in browser localStorage.
 
 | Storage key | Purpose |
-|---|---|
-| `poc_fe_react_calendar_appointments_v1` | Serialized appointment list |
-| `poc_fe_react_calendar_color_mode` | Saved UI mode (`light` / `dark`) |
-| `poc_fe_react_calendar_i18n_language` | Saved app language (`it` / `en`) |
-
----
+|---
 
 ## 🧾 Domain model
 
@@ -341,3 +290,5 @@ npm run lint && npm run typecheck && npm run test && npm run build
 Distributed under the **MIT** license.
 
 See `LICENSE` for details.
+
+
